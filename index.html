@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>好1多口味统计工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: #f9fafb;
+            padding: 1rem;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 1.5rem 0;
+            color: #1f2937;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-group {
+            width: 100%;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            min-height: 240px;
+            padding: 0.7rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .size-selection {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .size-option {
+            flex: 1;
+            text-align: center;
+        }
+
+        .size-option input {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            padding-bottom: 2px;
+        }
+
+        .btn {
+            padding: 0.7rem 1.2rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-paste { background-color: #3b82f6; color: white; }
+        .btn-paste:hover { background-color: #2563eb; }
+        
+        .btn-add { background-color: #10b981; color: white; }
+        .btn-add:hover { background-color: #059669; }
+        
+        .btn-copy { background-color: #6366f1; color: white; }
+        .btn-copy:hover { background-color: #4f46e5; }
+        
+        .btn-copy-results { background-color: #f59e0b; color: white; }
+        .btn-copy-results:hover { background-color: #d97706; }
+        
+        .btn-clear { background-color: #e5e7eb; color: #4b5563; }
+        .btn-clear:hover { background-color: #d1d5db; }
+        
+        .btn-export { background-color: #7c3aed; color: white; }
+        .btn-export:hover { background-color: #6d28d9; }
+
+        .stats-grid, .categories-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .categories-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .yogurt-header { color: #4f46e5; border-color: rgba(79, 70, 229, 0.2); }
+        .milk-header { color: #10b981; border-color: rgba(16, 185, 129, 0.2); }
+        .fresh-yogurt-header { color: #f59e0b; border-color: rgba(245, 158, 11, 0.2); }
+        .fresh-milk-header { color: #ec4899; border-color: rgba(236, 72, 153, 0.2); }
+        .total-header { color: #ef4444; border-color: rgba(239, 68, 68, 0.2); }
+        .unclassified-header { color: #6b7280; border-color: rgba(107, 114, 128, 0.2); }
+
+        .flavor-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .unclassified-list {
+            max-height: 200px;
+        }
+
+        .flavor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem;
+            border-radius: 4px;
+            margin-bottom: 0.3rem;
+            transition: background-color 0.2s;
+        }
+
+        .flavor-item:hover { background-color: #f3f4f6; }
+        .flavor-item.highlight { background-color: #fef3c7; border-left: 4px solid #f59e0b; }
+        .flavor-item.red-bg { background-color: #fee2e2; }
+
+        .flavor-name { font-weight: 500; }
+        .flavor-size { font-size: 0.8rem; color: #6b7280; margin-left: 0.5rem; }
+        .flavor-quantity { font-weight: bold; margin-right: 0.5rem; }
+
+        .yogurt-quantity { color: #4f46e5; }
+        .milk-quantity { color: #10b981; }
+        .fresh-yogurt-quantity { color: #f59e0b; }
+        .fresh-milk-quantity { color: #ec4899; }
+        .unclassified-quantity { color: #6b7280; }
+        .total-quantity { color: #ef4444; font-size: 1.2rem; }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 0.2rem;
+        }
+
+        .remove-btn:hover { color: #ef4444; }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-message {
+            padding: 12px 16px;
+            border-radius: 6px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 280px;
+            max-width: 400px;
+            animation: slideIn 0.3s ease-out forwards, fadeOut 0.3s ease-in forwards 3s;
+        }
+
+        .toast-icon {
+            font-size: 1.2rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .toast-content { flex: 1; }
+        .toast-code {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 4px;
+        }
+
+        .toast-success { background-color: #10b981; }
+        .toast-warning { background-color: #f59e0b; }
+        .toast-info { background-color: #3b82f6; }
+        .toast-error { background-color: #ef4444; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* 折叠说明区域样式 */
+        .info-section {
+            background-color: #eff6ff;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .info-header {
+            background-color: #dbeafe;
+            padding: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .info-header:hover {
+            background-color: #bfdbfe;
+        }
+
+        .info-toggle {
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+
+        .info-toggle.open {
+            transform: rotate(180deg);
+        }
+
+        .info-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .info-content.open {
+            max-height: 2000px; /* 足够大的值确保内容能完全展开 */
+        }
+
+        .info-inner {
+            padding: 1rem;
+        }
+
+        .info-title {
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #1e40af;
+        }
+
+        .info-list {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-list li { margin-bottom: 0.3rem; }
+
+        .category-info { padding: 0.5rem; }
+        .category-title { font-weight: 600; margin-bottom: 0.5rem; }
+        .empty-state { color: #6b7280; font-style: italic; text-align: center; padding: 1rem; }
+        .special-note { font-size: 0.8rem; color: #dc2626; margin-left: 0.5rem; }
+        .size-note { font-size: 0.8rem; color: #6b7280; margin-top: 0.5rem; }
+
+        .fa { display: inline-block; width: 16px; height: 16px; }
+        .fa-plus:before { content: "+"; }
+        .fa-copy:before { content: "📋"; }
+        .fa-trash:before { content: "🗑️"; }
+        .fa-download:before { content: "📥"; }
+        .fa-times:before { content: "×"; }
+        .fa-clipboard:before { content: "📋"; }
+        .fa-check:before { content: "✓"; }
+        .fa-exclamation:before { content: "!"; }
+        .fa-info:before { content: "i"; }
+        .fa-error:before { content: "✕"; }
+        .fa-chevron-down:before { content: "▼"; }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 576px) {
+            .button-group { justify-content: center; }
+            
+            .btn {
+                flex: 1;
+                justify-content: center;
+                padding: 0.6rem 0.8rem;
+                font-size: 0.9rem;
+            }
+
+            .toast-message {
+                min-width: auto;
+                max-width: calc(100% - 40px);
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="page-title">好1多口味统计工具</h1>
+        
+        <!-- 输入区域 -->
+        <div class="stat-card">
+            <div class="input-section">
+                <div class="input-group">
+                    <label>
+                        输入口味（支持多种格式：菠萝×1、香橙×3、有机抹茶酸奶5，支持Excel格式粘贴）
+                    </label>
+                    <textarea 
+                        id="inputField" 
+                        placeholder="支持多行输入和Excel格式粘贴，例如：
+有机小抹茶 3，小猕猴桃 3，小菠萝 12，红牛奶 5
+小鲜橙派 2，小黄桃 4" 
+                    ></textarea>
+                    
+                    <!-- 规格选择 -->
+                    <div class="size-selection">
+                        <div class="size-option">
+                            <label>
+                                <input type="radio" name="size" value="small" checked> 小 (200g)
+                            </label>
+                        </div>
+                        <div class="size-option">
+                            <label>
+                                <input type="radio" name="size" value="medium"> 中 (450g)
+                            </label>
+                        </div>
+                        <div class="size-option">
+                            <label>
+                                <input type="radio" name="size" value="large"> 大 (950g)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <p class="size-note">规格说明：小表示200g，中表示450g，大表示950g；支持逗号(,)、制表符(Excel)、换行符作为分隔符</p>
+                </div>
+                <div class="button-group">
+                    <button id="pasteBtn" class="btn btn-paste">
+                        <span class="fa fa-clipboard"></span>粘贴剪贴板
+                    </button>
+                    <button id="addBtn" class="btn btn-add">
+                        <span class="fa fa-plus"></span>添加并统计
+                    </button>
+                    <button id="copyBtn" class="btn btn-copy">
+                        <span class="fa fa-copy"></span>复制统计结果
+                    </button>
+                    <button id="copyResultsBtn" class="btn btn-copy-results">
+                        <span class="fa fa-copy"></span>复制口味结果
+                    </button>
+                    <button id="clearBtn" class="btn btn-clear">
+                        <span class="fa fa-trash"></span>清空
+                    </button>
+                    <button id="exportBtn" class="btn btn-export">
+                        <span class="fa fa-download"></span>导出
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 统计结果区域 -->
+        <div class="stats-grid">
+            <!-- 经典系列酸奶 -->
+            <div class="stat-card">
+                <div class="category-header yogurt-header">
+                    <span>经典系列酸奶</span>
+                    <span id="yogurtTotal">0</span>
+                </div>
+                <div id="yogurtFlavors" class="flavor-list"></div>
+            </div>
+            
+            <!-- 经典系列牛奶 -->
+            <div class="stat-card">
+                <div class="category-header milk-header">
+                    <span>经典系列牛奶</span>
+                    <span id="milkTotal">0</span>
+                </div>
+                <div id="milkFlavors" class="flavor-list"></div>
+            </div>
+            
+            <!-- 鲜享系列酸奶 -->
+            <div class="stat-card">
+                <div class="category-header fresh-yogurt-header">
+                    <span>鲜享系列酸奶</span>
+                    <span id="freshYogurtTotal">0</span>
+                </div>
+                <div id="freshYogurtFlavors" class="flavor-list"></div>
+            </div>
+            
+            <!-- 鲜享系列牛奶 -->
+            <div class="stat-card">
+                <div class="category-header fresh-milk-header">
+                    <span>鲜享系列牛奶</span>
+                    <span id="freshMilkTotal">0</span>
+                </div>
+                <div id="freshMilkFlavors" class="flavor-list"></div>
+            </div>
+        </div>
+        
+        <!-- 未识别项和总计 -->
+        <div class="stat-card">
+            <div class="category-header total-header">
+                <span>总计</span>
+                <span class="total-quantity" id="grandTotal">0</span>
+            </div>
+            
+            <!-- 未识别的口味 -->
+            <div style="margin-bottom: 1rem;">
+                <div class="category-header unclassified-header">
+                    <span>未识别的口味</span>
+                    <span id="unclassifiedTotal">0</span>
+                </div>
+                <div id="unclassifiedFlavors" class="flavor-list unclassified-list"></div>
+            </div>
+        </div>
+        
+        <!-- 可折叠的说明区域 -->
+        <div class="info-section">
+            <div class="info-header" id="infoToggle">
+                <span>功能说明与分类详情</span>
+                <span class="fa fa-chevron-down info-toggle"></span>
+            </div>
+            <div class="info-content" id="infoContent">
+                <div class="info-inner">
+                    <p class="info-title">功能说明：</p>
+                    <ul class="info-list">
+                        <li>粘贴剪贴板：将剪贴板内容粘贴到输入框，支持Excel表格直接粘贴</li>
+                        <li>添加并统计：将输入框中的内容添加到统计中</li>
+                        <li>复制统计结果：将当前所有统计数据复制到剪贴板（格式符合Excel表格规则）</li>
+                        <li>复制口味结果：将原始输入的口味按"口味×数量"格式复制，保留原始结构和数量</li>
+                        <li>清空：清除所有统计数据和输入框内容</li>
+                        <li>导出：将统计数据导出为Excel文件</li>
+                        <li>支持的数量标识：×、x、*符号或直接跟数字，如"有机抹茶酸奶5、菠萝×1"</li>
+                        <li>支持的分隔符：逗号(,)、换行符、空格、顿号(、)、制表符(Excel格式)</li>
+                        <li>规格选择：可选择小(200g)、中(450g)、大(950g)三种规格</li>
+                        <li><strong>数据自动保存</strong>：统计数据会自动保存，刷新页面不会丢失</li>
+                    </ul>
+                    
+                    <div class="categories-grid">
+                        <div class="category-info">
+                            <p class="category-title yogurt-header">经典系列酸奶包含：</p>
+                            <p>酸奶（原天然/原味酸奶）、鲜橙派（原鲜橙）、红酸（原红豆酸奶）、菠萝、黄桃、芦荟、草莓、抹茶、玉米、木糖醇</p>
+                        </div>
+                        <div class="category-info">
+                            <p class="category-title milk-header">经典系列牛奶包含：</p>
+                            <p>AD钙奶（原AD钙）、黑牛奶（原黑谷物）、QQ奶（原QQ蜂蜜）、红牛奶（原红豆牛奶）、鲜奶（原纯牛奶）、阳光（原阳光早餐）、特浓、核桃花生、胡萝卜</p>
+                        </div>
+                        <div class="category-info">
+                            <p class="category-title fresh-yogurt-header">鲜享系列酸奶包含：</p>
+                            <p>贵酸奶（原贵之鲜酸奶）、青酸（原青梅竹马酸奶）、踏酸（原踏雪寻梅酸奶）、鲜酸（原鲜享原酸奶）、樱酸（原樱花白桃酸奶）、折耳根（原折耳根酸奶）、玫瑰（原山地玫瑰酸奶）、有机酸奶、有机抹茶（原有机抹茶酸牛奶）、猕猴桃（原猕猴桃酸奶）</p>
+                        </div>
+                        <div class="category-info">
+                            <p class="category-title fresh-milk-header">鲜享系列牛奶包含：</p>
+                            <p>贵鲜奶（原贵之鲜纯牛奶）、鲜鲜（原鲜享鲜牛奶）、有机鲜奶（原有机鲜牛奶）</p>
+                        </div>
+                    </div>
+                    
+                    <div class="category-info">
+                        <p class="category-title">规格命名规则说明：</p>
+                        <ul>
+                            <li>贵酸奶、青酸、踏酸、樱酸、贵鲜奶、鲜鲜：规格加在第1个字后面（如：贵小酸奶、贵中酸奶）</li>
+                            <li>有机酸奶、有机抹茶、有机鲜奶：规格加在第2个字后面（如：有机小酸奶、有机中抹茶）</li>
+                            <li>折耳根、玫瑰、猕猴桃：规格加在第1个字前面（如：小折耳根、中玫瑰）</li>
+                            <li>经典系列：规格加在第1个字前面（如：小菠萝、中酸奶）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右下角提示容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 完整版SheetJS库用于Excel导出 -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        // 配置数据 - 集中管理所有可配置项
+        const AppConfig = {
+            STORAGE_KEY: 'haoyiduo_flavor_stats',
+            PERMISSION_KEY: 'clipboardPermissionStatus',
+            FLAVOR_CATEGORIES: {
+                yogurt: {
+                    name: "经典系列酸奶",
+                    flavors: ["酸奶", "鲜橙派", "红酸", "菠萝", "黄桃", "芦荟", "草莓", "抹茶", "玉米", "木糖醇"],
+                    colorClass: "yogurt-quantity"
+                },
+                milk: {
+                    name: "经典系列牛奶",
+                    flavors: ["AD钙奶", "黑牛奶", "QQ奶", "红牛奶", "鲜奶", "阳光", "特浓", "核桃花生", "胡萝卜"],
+                    colorClass: "milk-quantity"
+                },
+                freshYogurt: {
+                    name: "鲜享系列酸奶",
+                    flavors: ["贵酸奶", "青酸", "踏酸", "鲜酸", "樱酸", "折耳根", "玫瑰", "有机酸奶", "有机抹茶", "猕猴桃"],
+                    colorClass: "fresh-yogurt-quantity"
+                },
+                freshMilk: {
+                    name: "鲜享系列牛奶",
+                    flavors: ["贵鲜奶", "鲜鲜", "有机鲜奶"],
+                    colorClass: "fresh-milk-quantity"
+                }
+            },
+            // 新增规格命名规则配置
+            SIZE_NAMING_RULES: {
+                // 规则1: 规格加在第1个字后面
+                rule1: ["贵酸奶", "青酸", "踏酸", "樱酸", "贵鲜奶", "鲜鲜"],
+                // 规则2: 规格加在第2个字后面
+                rule2: ["有机酸奶", "有机抹茶", "有机鲜奶"],
+                // 规则3: 规格加在第1个字前面 (默认规则)
+                rule3: ["折耳根", "玫瑰", "猕猴桃"]
+            },
+            FLAVOR_ALIASES: {
+                // 经典系列酸奶别名
+                "核桃": "核桃花生",
+                "红豆酸奶": "红酸",
+                "天然": "酸奶",
+                "原味酸奶": "酸奶",
+                "原味": "酸奶",
+                "鲜橙": "鲜橙派",
+                "抹茶酸奶": "抹茶",
+                
+                // 经典系列牛奶别名
+                "AD钙": "AD钙奶",
+                "黑谷物": "黑牛奶",
+                "QQ蜂蜜": "QQ奶",
+                "红豆牛奶": "红牛奶",
+                "纯牛奶": "鲜奶",
+                "阳光早餐": "阳光",
+                "核桃花生牛奶": "核桃花生",
+                
+                // 鲜享系列酸奶别名
+                "贵之鲜酸奶": "贵酸奶",
+                "青梅竹马酸奶": "青酸",
+                "青梅竹马": "青酸",
+                "青竹": "青酸",
+                "踏雪寻梅酸奶": "踏酸",
+                "踏雪寻梅": "踏酸",
+                "鲜享原酸奶": "鲜酸",
+                "樱花白桃酸奶": "樱酸",
+                "樱花白桃": "樱酸",
+                "樱花酸奶": "樱酸",
+                "白桃": "樱酸",
+                "白桃酸奶": "樱酸",
+                "折耳根酸奶": "折耳根",
+                "山地玫瑰酸奶": "玫瑰",
+                "山地玫瑰": "玫瑰",
+                "玫瑰酸奶": "玫瑰",
+                "有机酸牛奶": "有机酸奶",
+                "有机酸": "有机酸奶",
+                "有机抹茶酸牛奶": "有机抹茶",
+                "有机抹茶奶": "有机抹茶",
+                "有机抹茶酸奶": "有机抹茶",
+                "猕猴桃酸奶": "猕猴桃",
+                "猕猴桃奶": "猕猴桃",
+                
+                // 鲜享系列牛奶别名
+                "贵之鲜纯牛奶": "贵鲜奶",
+                "贵之鲜牛奶": "贵鲜奶",
+                "鲜享鲜牛奶": "鲜鲜",
+                "鲜享鲜奶": "鲜鲜",
+                "有机鲜牛奶": "有机鲜奶",
+                
+                // 通用别名
+                "盒": "",
+                "瓶": "",
+                "杯": "",
+                "蜂蜜": "QQ奶",
+                "蜂蜜牛奶": "QQ奶",
+                "玉米酸奶": "玉米",
+                "胡萝卜牛奶": "胡萝卜",
+                "橙子": "鲜橙派",
+                "香橙": "鲜橙派",
+                "黑谷物牛奶": "黑牛奶",
+                "小": "",
+                "中": "",
+                "大": ""
+            },
+            REGEX_PATTERNS: {
+                numberFirst: /^(\d+)(.+)$/,
+                timesFormat: /(.+?)×(\d+)/,
+                xFormat: /(.+?)x(\d+)/i,
+                starFormat: /(.+?)\*(\d+)/,
+                directNumber: /(.+?)(\d+)$/,
+                spaceSeparated: /(.+?)\s+(\d+)$/,
+                splitItems: /[,，\s\t、]+/,
+                splitLines: /\n/,
+                splitLineItems: /([,，、])/,
+                sizeIdentifier: /(小|中|大)/,
+                quantityWords: /(盒|瓶|杯)/g
+            },
+            SIZE_MAP: {
+                'small': '小',
+                'medium': '中',
+                'large': '大',
+                'unknown': '规格未知'
+            },
+            SIZE_WEIGHT_MAP: {
+                'small': '200g',
+                'medium': '450g',
+                'large': '950g',
+                'unknown': '规格未知'
+            },
+            ERROR_CODES: {
+                CLIPBOARD_ACCESS_DENIED: { code: "E001", message: "剪贴板访问被拒绝" },
+                CLIPBOARD_READ_FAILED: { code: "E002", message: "读取剪贴板失败" },
+                INVALID_INPUT_FORMAT: { code: "E003", message: "输入格式无效" },
+                NO_DATA_TO_COPY: { code: "E004", message: "没有可复制的数据" },
+                NO_DATA_TO_EXPORT: { code: "E005", message: "没有可导出的数据" },
+                EXPORT_FAILED: { code: "E006", message: "导出失败" },
+                STORAGE_ACCESS_DENIED: { code: "E007", message: "本地存储访问被拒绝" },
+                UNKNOWN_ERROR: { code: "E999", message: "发生未知错误" }
+            }
+        };
+
+        // 工具类 - 封装通用功能
+        class Utils {
+            static showToast(message, type = "info", code = null, duration = 3000) {
+                let container = document.getElementById('toastContainer');
+                if (!container) {
+                    container = document.createElement('div');
+                    container.className = 'toast-container';
+                    container.id = 'toastContainer';
+                    document.body.appendChild(container);
+                }
+                
+                const toast = document.createElement('div');
+                toast.className = `toast-message toast-${type}`;
+                
+                let icon = 'info';
+                switch(type) {
+                    case 'success': icon = 'check'; break;
+                    case 'warning': icon = 'exclamation'; break;
+                    case 'error': icon = 'error'; break;
+                }
+                
+                let content = `<span class="toast-icon fa fa-${icon}"></span><span class="toast-content">${message}`;
+                if (code) content += `<span class="toast-code">${code}</span>`;
+                content += `</span>`;
+                
+                toast.innerHTML = content;
+                container.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => container.contains(toast) && container.removeChild(toast), 300);
+                }, duration);
+                
+                return toast;
+            }
+
+            static formatDateTime(date) {
+                return date.toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            }
+
+            static createFragment(html) {
+                const template = document.createElement('template');
+                template.innerHTML = html;
+                return template.content;
+            }
+
+            static setButtonLoading(button, isLoading, originalText) {
+                if (isLoading) {
+                    button.disabled = true;
+                    button.innerHTML = `<span class="loading"></span>处理中...`;
+                } else {
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }
+            }
+        }
+
+        // 数据管理类 - 处理数据存储和读取
+        class DataManager {
+            constructor(storageKey) {
+                this.storageKey = storageKey;
+            }
+
+            saveData(data) {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify({
+                        data,
+                        timestamp: new Date().toISOString()
+                    }));
+                    return true;
+                } catch (e) {
+                    console.error('保存数据失败:', e);
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.STORAGE_ACCESS_DENIED.message, 
+                        'error', 
+                        AppConfig.ERROR_CODES.STORAGE_ACCESS_DENIED.code
+                    );
+                    return false;
+                }
+            }
+
+            loadData() {
+                try {
+                    const stored = localStorage.getItem(this.storageKey);
+                    return stored ? JSON.parse(stored).data : null;
+                } catch (e) {
+                    console.error('加载数据失败:', e);
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.STORAGE_ACCESS_DENIED.message, 
+                        'error', 
+                        AppConfig.ERROR_CODES.STORAGE_ACCESS_DENIED.code
+                    );
+                }
+                return null;
+            }
+
+            clearData() {
+                try {
+                    localStorage.removeItem(this.storageKey);
+                    return true;
+                } catch (e) {
+                    console.error('清除数据失败:', e);
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.STORAGE_ACCESS_DENIED.message, 
+                        'error', 
+                        AppConfig.ERROR_CODES.STORAGE_ACCESS_DENIED.code
+                    );
+                    return false;
+                }
+            }
+        }
+
+        // 权限管理类 - 处理剪贴板权限
+        class PermissionManager {
+            constructor(permissionKey) {
+                this.permissionKey = permissionKey;
+            }
+
+            getSavedStatus() {
+                try {
+                    const saved = localStorage.getItem(this.permissionKey);
+                    return saved ? JSON.parse(saved) : null;
+                } catch (e) {
+                    console.error('获取权限状态失败:', e);
+                    return null;
+                }
+            }
+
+            saveStatus(status) {
+                try {
+                    localStorage.setItem(this.permissionKey, JSON.stringify(status));
+                } catch (e) {
+                    console.error('保存权限状态失败:', e);
+                }
+            }
+
+            clearStatus() {
+                try {
+                    localStorage.removeItem(this.permissionKey);
+                } catch (e) {
+                    console.error('清除权限状态失败:', e);
+                }
+            }
+        }
+
+        // 主应用类
+        class FlavorStatsApp {
+            constructor(config) {
+                this.config = config;
+                this.dataManager = new DataManager(config.STORAGE_KEY);
+                this.permissionManager = new PermissionManager(config.PERMISSION_KEY);
+                this.dom = {};
+                this.stats = {
+                    yogurt: {},
+                    milk: {},
+                    freshYogurt: {},
+                    freshMilk: {},
+                    unclassified: {}
+                };
+                this.detailedStats = {
+                    yogurt: {},
+                    milk: {},
+                    freshYogurt: {},
+                    freshMilk: {},
+                    unclassified: {}
+                };
+                this.inputStructure = {
+                    lines: [],
+                    flavorMap: {}
+                };
+                this.addedItemsWithSize = [];
+                this.itemOrder = [];
+                
+                this.init();
+            }
+
+            init() {
+                this.cacheDomElements();
+                this.initializeStats();
+                this.loadSavedData();
+                this.bindEvents();
+                this.renderAllFlavors();
+                this.initInfoToggle(); // 初始化说明区域的折叠功能
+            }
+
+            // 初始化说明区域的折叠功能
+            initInfoToggle() {
+                const toggle = document.getElementById('infoToggle');
+                const content = document.getElementById('infoContent');
+                const icon = toggle.querySelector('.info-toggle');
+                
+                // 默认保持折叠状态
+                content.classList.remove('open');
+                icon.classList.remove('open');
+                
+                toggle.addEventListener('click', () => {
+                    content.classList.toggle('open');
+                    icon.classList.toggle('open');
+                });
+            }
+
+            cacheDomElements() {
+                this.dom = {
+                    inputField: document.getElementById('inputField'),
+                    pasteBtn: document.getElementById('pasteBtn'),
+                    addBtn: document.getElementById('addBtn'),
+                    clearBtn: document.getElementById('clearBtn'),
+                    copyBtn: document.getElementById('copyBtn'),
+                    copyResultsBtn: document.getElementById('copyResultsBtn'),
+                    exportBtn: document.getElementById('exportBtn'),
+                    yogurtTotal: document.getElementById('yogurtTotal'),
+                    milkTotal: document.getElementById('milkTotal'),
+                    freshYogurtTotal: document.getElementById('freshYogurtTotal'),
+                    freshMilkTotal: document.getElementById('freshMilkTotal'),
+                    grandTotal: document.getElementById('grandTotal'),
+                    unclassifiedTotal: document.getElementById('unclassifiedTotal'),
+                    yogurtFlavors: document.getElementById('yogurtFlavors'),
+                    milkFlavors: document.getElementById('milkFlavors'),
+                    freshYogurtFlavors: document.getElementById('freshYogurtFlavors'),
+                    freshMilkFlavors: document.getElementById('freshMilkFlavors'),
+                    unclassifiedFlavors: document.getElementById('unclassifiedFlavors'),
+                    sizeOptions: document.querySelectorAll('input[name="size"]')
+                };
+            }
+
+            getSelectedSize() {
+                for (const option of this.dom.sizeOptions) {
+                    if (option.checked) return option.value;
+                }
+                return 'small';
+            }
+
+            initializeStats() {
+                for (const category in this.config.FLAVOR_CATEGORIES) {
+                    const flavors = this.config.FLAVOR_CATEGORIES[category].flavors;
+                    const statsObj = this.stats[category];
+                    const detailedObj = this.detailedStats[category];
+                    
+                    flavors.forEach(flavor => {
+                        statsObj[flavor] = 0;
+                        detailedObj[flavor] = {
+                            total: 0,
+                            sizes: { small: 0, medium: 0, large: 0 }
+                        };
+                    });
+                }
+            }
+
+            loadSavedData() {
+                const savedData = this.dataManager.loadData();
+                if (savedData) {
+                    // 处理从旧版本升级的数据
+                    if (!savedData.stats.freshYogurt || !savedData.stats.freshMilk) {
+                        Utils.showToast("检测到旧版本数据，正在升级...", "info");
+                        const upgradedData = this.upgradeData(savedData);
+                        this.stats = upgradedData.stats;
+                        this.detailedStats = upgradedData.detailedStats;
+                    } else {
+                        this.stats = savedData.stats || this.stats;
+                        this.detailedStats = savedData.detailedStats || this.detailedStats;
+                    }
+                    
+                    this.inputStructure = savedData.inputStructure || this.inputStructure;
+                    this.addedItemsWithSize = savedData.addedItemsWithSize || this.addedItemsWithSize;
+                    this.itemOrder = savedData.itemOrder || this.itemOrder;
+                    Utils.showToast("已加载保存的统计数据", "info");
+                }
+            }
+
+            // 升级旧版本数据，将原鲜享系列数据迁移到新的鲜享系列酸奶和牛奶
+            upgradeData(oldData) {
+                const newStats = {
+                    yogurt: oldData.stats.yogurt || {},
+                    milk: oldData.stats.milk || {},
+                    freshYogurt: {},
+                    freshMilk: {},
+                    unclassified: oldData.stats.unclassified || {}
+                };
+                
+                const newDetailedStats = {
+                    yogurt: oldData.detailedStats.yogurt || {},
+                    milk: oldData.detailedStats.milk || {},
+                    freshYogurt: {},
+                    freshMilk: {},
+                    unclassified: oldData.detailedStats.unclassified || {}
+                };
+                
+                // 初始化新分类
+                this.config.FLAVOR_CATEGORIES.freshYogurt.flavors.forEach(flavor => {
+                    newStats.freshYogurt[flavor] = 0;
+                    newDetailedStats.freshYogurt[flavor] = {
+                        total: 0,
+                        sizes: { small: 0, medium: 0, large: 0 }
+                    };
+                });
+                
+                this.config.FLAVOR_CATEGORIES.freshMilk.flavors.forEach(flavor => {
+                    newStats.freshMilk[flavor] = 0;
+                    newDetailedStats.freshMilk[flavor] = {
+                        total: 0,
+                        sizes: { small: 0, medium: 0, large: 0 }
+                    };
+                });
+                
+                // 迁移原鲜享系列数据
+                if (oldData.stats.fresh) {
+                    Object.keys(oldData.stats.fresh).forEach(flavor => {
+                        const quantity = oldData.stats.fresh[flavor];
+                        
+                        // 判断应该迁移到哪个新分类
+                        if (this.config.FLAVOR_CATEGORIES.freshYogurt.flavors.includes(flavor)) {
+                            newStats.freshYogurt[flavor] = quantity;
+                            
+                            if (oldData.detailedStats.fresh && oldData.detailedStats.fresh[flavor]) {
+                                newDetailedStats.freshYogurt[flavor] = oldData.detailedStats.fresh[flavor];
+                            }
+                        } else if (this.config.FLAVOR_CATEGORIES.freshMilk.flavors.includes(flavor)) {
+                            newStats.freshMilk[flavor] = quantity;
+                            
+                            if (oldData.detailedStats.fresh && oldData.detailedStats.fresh[flavor]) {
+                                newDetailedStats.freshMilk[flavor] = oldData.detailedStats.fresh[flavor];
+                            }
+                        } else {
+                            // 无法识别的项移到未分类
+                            newStats.unclassified[flavor] = (newStats.unclassified[flavor] || 0) + quantity;
+                        }
+                    });
+                }
+                
+                return {
+                    stats: newStats,
+                    detailedStats: newDetailedStats,
+                    inputStructure: oldData.inputStructure || {},
+                    addedItemsWithSize: oldData.addedItemsWithSize || [],
+                    itemOrder: oldData.itemOrder || []
+                };
+            }
+
+            bindEvents() {
+                this.dom.pasteBtn.addEventListener('click', () => this.pasteFromClipboard());
+                this.dom.addBtn.addEventListener('click', () => this.processInput());
+                this.dom.clearBtn.addEventListener('click', () => this.clearAll());
+                this.dom.copyBtn.addEventListener('click', () => this.copyStatistics());
+                this.dom.copyResultsBtn.addEventListener('click', () => this.copyFlavorResults());
+                this.dom.exportBtn.addEventListener('click', () => this.exportToExcel());
+                this.dom.inputField.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        this.processInput();
+                    }
+                });
+
+                window.removeFlavor = (category, flavor) => this.removeFlavor(category, flavor);
+            }
+
+            async pasteFromClipboard() {
+                try {
+                    const savedStatus = this.permissionManager.getSavedStatus();
+                    
+                    if (savedStatus === 'granted') {
+                        try {
+                            const text = await navigator.clipboard.readText();
+                            this.handlePastedText(text);
+                            return;
+                        } catch (err) {
+                            console.warn('权限缓存有效但读取失败:', err);
+                            this.permissionManager.clearStatus();
+                        }
+                    }
+                    
+                    const result = await navigator.permissions.query({ name: "clipboard-read" });
+                    
+                    result.addEventListener('change', () => {
+                        this.permissionManager.saveStatus(result.state);
+                    });
+                    
+                    this.permissionManager.saveStatus(result.state);
+                    
+                    if (result.state === "granted") {
+                        const text = await navigator.clipboard.readText();
+                        this.handlePastedText(text);
+                    } else if (result.state === "prompt") {
+                        Utils.showToast("即将请求剪贴板访问权限，请在弹出的对话框中选择允许", "info");
+                        
+                        setTimeout(async () => {
+                            try {
+                                const text = await navigator.clipboard.readText();
+                                this.permissionManager.saveStatus('granted');
+                                this.handlePastedText(text);
+                            } catch (err) {
+                                this.permissionManager.saveStatus('denied');
+                                this.handleClipboardError(err);
+                            }
+                        }, 1000);
+                    } else {
+                        this.handleClipboardFallback();
+                    }
+                } catch (err) {
+                    this.handleClipboardError(err);
+                }
+            }
+
+            handlePastedText(text) {
+                if (!text.trim()) {
+                    Utils.showToast("剪贴板内容为空", "warning");
+                    return;
+                }
+                
+                this.dom.inputField.value = text;
+                this.dom.inputField.focus();
+                this.adjustTextareaHeight();
+                Utils.showToast("已从剪贴板粘贴内容，请确认后点击添加并统计", "info");
+            }
+
+            adjustTextareaHeight() {
+                const textarea = this.dom.inputField;
+                textarea.style.height = 'auto';
+                const minHeight = 240;
+                const contentHeight = textarea.scrollHeight;
+                textarea.style.height = `${Math.max(contentHeight, minHeight)}px`;
+            }
+
+            handleClipboardError(err) {
+                console.error('无法读取剪贴板内容:', err);
+                
+                if (err.name === 'NotAllowedError' || err.message.includes('denied')) {
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.CLIPBOARD_ACCESS_DENIED.message, 
+                        'error', 
+                        AppConfig.ERROR_CODES.CLIPBOARD_ACCESS_DENIED.code
+                    );
+                } else {
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.CLIPBOARD_READ_FAILED.message, 
+                        'error', 
+                        AppConfig.ERROR_CODES.CLIPBOARD_READ_FAILED.code
+                    );
+                }
+                
+                this.handleClipboardFallback();
+            }
+
+            handleClipboardFallback() {
+                Utils.showToast("请手动粘贴内容 (Ctrl+V 或 Cmd+V)", "warning");
+                this.dom.inputField.focus();
+                
+                const textarea = document.createElement('textarea');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                
+                setTimeout(() => document.body.removeChild(textarea), 1000);
+            }
+
+            processInput() {
+                const input = this.dom.inputField.value.trim();
+                if (!input) {
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.INVALID_INPUT_FORMAT.message, 
+                        'warning', 
+                        AppConfig.ERROR_CODES.INVALID_INPUT_FORMAT.code
+                    );
+                    return;
+                }
+                
+                const selectedSize = this.getSelectedSize();
+                this.processInputContent(input, selectedSize);
+            }
+
+            processInputContent(input, size) {
+                this.saveInputStructure(input);
+                
+                const lines = input.split(this.config.REGEX_PATTERNS.splitLines);
+                const parsedItems = [];
+                
+                lines.forEach((line, lineIndex) => {
+                    if (line.trim() === '') return;
+                    
+                    const items = line.split(this.config.REGEX_PATTERNS.splitItems)
+                        .map(item => item.trim())
+                        .filter(item => item !== '');
+                    
+                    items.forEach(item => {
+                        const result = this.parseItem(item, size);
+                        if (result) {
+                            result.lineIndex = lineIndex;
+                            parsedItems.push(result);
+                            this.addedItemsWithSize.push({
+                                originalItem: item,
+                                normalizedFlavor: result.flavor,
+                                size: result.size,
+                                quantity: result.quantity,
+                                lineIndex: lineIndex
+                            });
+                            
+                            const orderKey = `${result.flavor}_${result.size}_${lineIndex}`;
+                            if (!this.itemOrder.includes(orderKey)) {
+                                this.itemOrder.push(orderKey);
+                            }
+                        }
+                    });
+                });
+                
+                if (parsedItems.length > 0) {
+                    this.updateStatistics(parsedItems);
+                    this.dom.inputField.value = '';
+                    this.dom.inputField.style.height = '';
+                    Utils.showToast(`已添加 ${parsedItems.length} 个项目`, "success");
+                    this.saveData();
+                } else {
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.INVALID_INPUT_FORMAT.message, 
+                        'warning', 
+                        AppConfig.ERROR_CODES.INVALID_INPUT_FORMAT.code
+                    );
+                }
+            }
+
+            saveInputStructure(input) {
+                const lines = input.split(this.config.REGEX_PATTERNS.splitLines);
+                
+                lines.forEach((line, lineIndex) => {
+                    if (line.trim() === '') {
+                        this.inputStructure.lines.push({
+                            items: [],
+                            separators: [],
+                            isEmpty: true,
+                            lineIndex: lineIndex
+                        });
+                        return;
+                    }
+                    
+                    let parts = line.split(this.config.REGEX_PATTERNS.splitLineItems);
+                    let lineStructure = {
+                        items: [],
+                        separators: [],
+                        isEmpty: false,
+                        lineIndex: lineIndex
+                    };
+                    
+                    let currentItem = '';
+                    parts.forEach((part, index) => {
+                        if (index % 2 === 1) {
+                            if (currentItem.trim() !== '') {
+                                lineStructure.items.push(currentItem.trim());
+                                const parsed = this.parseItemForStructure(currentItem.trim());
+                                if (parsed) {
+                                    this.inputStructure.flavorMap[parsed.flavor] = currentItem.trim();
+                                }
+                            }
+                            lineStructure.separators.push(part);
+                            currentItem = '';
+                        } else {
+                            currentItem += part;
+                        }
+                    });
+                    
+                    if (currentItem.trim() !== '') {
+                        lineStructure.items.push(currentItem.trim());
+                        const parsed = this.parseItemForStructure(currentItem.trim());
+                        if (parsed) {
+                            this.inputStructure.flavorMap[parsed.flavor] = currentItem.trim();
+                        }
+                    }
+                    
+                    this.inputStructure.lines.push(lineStructure);
+                });
+            }
+
+            parseItemForStructure(item) {
+                let processedItem = item.replace(this.config.REGEX_PATTERNS.quantityWords, '').trim();
+                
+                let match, flavorPart, quantity;
+                
+                if ((match = this.config.REGEX_PATTERNS.timesFormat.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.starFormat.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.xFormat.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.spaceSeparated.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.directNumber.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.numberFirst.exec(processedItem))) {
+                    quantity = parseInt(match[1], 10);
+                    flavorPart = match[2].trim();
+                } else {
+                    flavorPart = processedItem.trim();
+                    quantity = 1;
+                }
+                
+                if (isNaN(quantity) || quantity <= 0) quantity = 1;
+                
+                return this.processFlavorPart(flavorPart, quantity);
+            }
+
+            parseItem(item, defaultSize) {
+                let processedItem = item.replace(this.config.REGEX_PATTERNS.quantityWords, '').trim();
+                
+                let match, flavorPart, quantity;
+                
+                if ((match = this.config.REGEX_PATTERNS.timesFormat.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.starFormat.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.xFormat.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.spaceSeparated.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.directNumber.exec(processedItem))) {
+                    flavorPart = match[1].trim();
+                    quantity = parseInt(match[2], 10);
+                } else if ((match = this.config.REGEX_PATTERNS.numberFirst.exec(processedItem))) {
+                    quantity = parseInt(match[1], 10);
+                    flavorPart = match[2].trim();
+                } else {
+                    flavorPart = processedItem.trim();
+                    quantity = 1;
+                }
+                
+                if (isNaN(quantity) || quantity <= 0) quantity = 1;
+                
+                let size = defaultSize;
+                if (flavorPart.includes('小')) size = 'small';
+                else if (flavorPart.includes('中')) size = 'medium';
+                else if (flavorPart.includes('大')) size = 'large';
+                
+                const flavorResult = this.processFlavorPart(flavorPart, quantity);
+                if (flavorResult) {
+                    flavorResult.size = size;
+                    this.inputStructure.flavorMap[flavorResult.flavor] = item;
+                }
+                
+                return flavorResult;
+            }
+
+            processFlavorPart(flavorPart, quantity) {
+                // 先检查是否有直接匹配的别名
+                if (this.config.FLAVOR_ALIASES[flavorPart]) {
+                    return { flavor: this.config.FLAVOR_ALIASES[flavorPart], quantity, isSpecial: false };
+                }
+                
+                // 检查是否包含关键词
+                if (flavorPart.includes('抹茶') && !flavorPart.includes('有机')) {
+                    return { flavor: '抹茶', quantity, isSpecial: false };
+                }
+                
+                if (flavorPart.includes('有机抹茶')) {
+                    return { flavor: '有机抹茶', quantity, isSpecial: false };
+                }
+                
+                // 查找最佳匹配
+                let bestMatch = null;
+                let longestMatchLength = 0;
+                let highestPriority = -1;
+                
+                const getPriority = (alias) => {
+                    if (alias.includes('有机') || alias.includes('酸') || 
+                        ['猕猴桃', '玫瑰', '折耳根'].includes(alias)) {
+                        return 3;
+                    }
+                    if (Object.values(this.config.FLAVOR_ALIASES).includes(alias)) {
+                        return 2;
+                    }
+                    return 1;
+                };
+                
+                for (const targetFlavor in this.config.FLAVOR_ALIASES) {
+                    if (flavorPart.includes(targetFlavor)) {
+                        const priority = getPriority(targetFlavor);
+                        if (priority > highestPriority || 
+                            (priority === highestPriority && targetFlavor.length > longestMatchLength)) {
+                            longestMatchLength = targetFlavor.length;
+                            highestPriority = priority;
+                            bestMatch = targetFlavor;
+                        }
+                    }
+                }
+                
+                if (bestMatch) {
+                    return { flavor: this.config.FLAVOR_ALIASES[bestMatch], quantity, isSpecial: false };
+                }
+                
+                // 检查是否是已知口味
+                for (const category in this.config.FLAVOR_CATEGORIES) {
+                    if (this.config.FLAVOR_CATEGORIES[category].flavors.includes(flavorPart)) {
+                        return { flavor: flavorPart, quantity, isSpecial: false };
+                    }
+                }
+                
+                // 检查是否包含已知口味
+                for (const category in this.config.FLAVOR_CATEGORIES) {
+                    for (const flavor of this.config.FLAVOR_CATEGORIES[category].flavors) {
+                        if (flavorPart.includes(flavor)) {
+                            return { flavor, quantity, isSpecial: false };
+                        }
+                    }
+                }
+                
+                // 特殊处理
+                if (flavorPart === '红豆') {
+                    return { flavor: '红豆', quantity, isSpecial: true };
+                }
+                
+                // 未识别的口味
+                return { flavor: flavorPart, quantity, isSpecial: false };
+            }
+
+            updateStatistics(items) {
+                // 检查未分类中是否有现在可以识别的口味
+                const previouslyUnclassified = Object.keys(this.stats.unclassified);
+                previouslyUnclassified.forEach(flavor => {
+                    for (const category in this.config.FLAVOR_CATEGORIES) {
+                        if (this.config.FLAVOR_CATEGORIES[category].flavors.includes(flavor)) {
+                            delete this.stats.unclassified[flavor];
+                            break;
+                        }
+                    }
+                });
+                
+                items.forEach(item => {
+                    let isKnownFlavor = false;
+                    for (const category in this.config.FLAVOR_CATEGORIES) {
+                        if (this.config.FLAVOR_CATEGORIES[category].flavors.includes(item.flavor)) {
+                            isKnownFlavor = true;
+                            if (this.stats.unclassified[item.flavor]) {
+                                delete this.stats.unclassified[item.flavor];
+                            }
+                            break;
+                        }
+                    }
+                    
+                    if (item.isSpecial) {
+                        // 特殊处理项
+                        this.stats.unclassified[item.flavor] = (this.stats.unclassified[item.flavor] || 0) + item.quantity;
+                        
+                        if (!this.detailedStats.unclassified[item.flavor]) {
+                            this.detailedStats.unclassified[item.flavor] = {
+                                total: 0,
+                                sizes: { small: 0, medium: 0, large: 0 }
+                            };
+                        }
+                        
+                        this.detailedStats.unclassified[item.flavor].total += item.quantity;
+                        if (item.size !== 'unknown') {
+                            this.detailedStats.unclassified[item.flavor].sizes[item.size] += item.quantity;
+                        }
+                    } else {
+                        let categorized = false;
+                        
+                        // 尝试分类到各个类别
+                        for (const category in this.config.FLAVOR_CATEGORIES) {
+                            if (this.config.FLAVOR_CATEGORIES[category].flavors.includes(item.flavor)) {
+                                this.stats[category][item.flavor] += item.quantity;
+                                
+                                this.detailedStats[category][item.flavor].total += item.quantity;
+                                if (item.size !== 'unknown') {
+                                    this.detailedStats[category][item.flavor].sizes[item.size] += item.quantity;
+                                }
+                                
+                                categorized = true;
+                                break;
+                            }
+                        }
+                        
+                        // 未分类的项
+                        if (!categorized) {
+                            this.stats.unclassified[item.flavor] = (this.stats.unclassified[item.flavor] || 0) + item.quantity;
+                            
+                            if (!this.detailedStats.unclassified[item.flavor]) {
+                                this.detailedStats.unclassified[item.flavor] = {
+                                    total: 0,
+                                    sizes: { small: 0, medium: 0, large: 0 }
+                                };
+                            }
+                            
+                            this.detailedStats.unclassified[item.flavor].total += item.quantity;
+                            if (item.size !== 'unknown') {
+                                this.detailedStats.unclassified[item.flavor].sizes[item.size] += item.quantity;
+                            }
+                        }
+                    }
+                });
+                
+                this.renderAllFlavors();
+            }
+
+            // 新增：根据不同规则格式化带规格的口味名称
+            formatFlavorWithSize(flavor, size) {
+                const sizeStr = this.config.SIZE_MAP[size] || '小';
+                
+                // 规则1: 规格加在第1个字后面
+                if (this.config.SIZE_NAMING_RULES.rule1.includes(flavor)) {
+                    if (flavor.length >= 1) {
+                        return flavor.charAt(0) + sizeStr + flavor.slice(1);
+                    }
+                }
+                // 规则2: 规格加在第2个字后面
+                else if (this.config.SIZE_NAMING_RULES.rule2.includes(flavor)) {
+                    if (flavor.length >= 2) {
+                        return flavor.slice(0, 2) + sizeStr + flavor.slice(2);
+                    }
+                }
+                // 规则3: 规格加在第1个字前面 (默认规则)
+                else if (this.config.SIZE_NAMING_RULES.rule3.includes(flavor)) {
+                    return sizeStr + flavor;
+                }
+                
+                // 经典系列默认规则：规格加在前面
+                return sizeStr + flavor;
+            }
+
+            renderAllFlavors() {
+                this.renderCategoryFlavors('yogurt');
+                this.renderCategoryFlavors('milk');
+                this.renderCategoryFlavors('freshYogurt');
+                this.renderCategoryFlavors('freshMilk');
+                this.renderUnclassifiedFlavors();
+                this.calculateTotals();
+            }
+
+            renderCategoryFlavors(category) {
+                const container = this.dom[`${category}Flavors`];
+                const categoryData = this.config.FLAVOR_CATEGORIES[category];
+                const flavors = this.stats[category];
+                
+                let html = '';
+                const categoryFlavors = categoryData.flavors;
+                
+                categoryFlavors.forEach(flavor => {
+                    const quantity = flavors[flavor] || 0;
+                    const highlightClass = quantity > 0 ? 'highlight' : '';
+                    const removeBtn = quantity > 0 ? 
+                        `<button onclick="removeFlavor('${category}', '${flavor}')" class="remove-btn">
+                            <span class="fa fa-times"></span>
+                        </button>` : '';
+                    
+                    const flavorStats = this.detailedStats[category][flavor];
+                    const sizeStats = flavorStats ? flavorStats.sizes : {small: 0, medium: 0, large: 0};
+                    
+                    let sizeInfo = '';
+                    if (sizeStats.small > 0 || sizeStats.medium > 0 || sizeStats.large > 0) {
+                        const sizeParts = [];
+                        if (sizeStats.small > 0) sizeParts.push(this.formatFlavorWithSize(flavor, 'small'));
+                        if (sizeStats.medium > 0) sizeParts.push(this.formatFlavorWithSize(flavor, 'medium'));
+                        if (sizeStats.large > 0) sizeParts.push(this.formatFlavorWithSize(flavor, 'large'));
+                        sizeInfo = `<span class="flavor-size">(${sizeParts.join(', ')})</span>`;
+                    }
+                    
+                    html += `
+                        <div class="flavor-item ${highlightClass}">
+                            <span class="flavor-name">${flavor}${sizeInfo}</span>
+                            <div style="display: flex; align-items: center;">
+                                <span class="flavor-quantity ${categoryData.colorClass}">${quantity}</span>
+                                ${removeBtn}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                if (html === '') {
+                    html = '<div class="empty-state">暂无数据</div>';
+                }
+                
+                const fragment = Utils.createFragment(html);
+                container.innerHTML = '';
+                container.appendChild(fragment);
+            }
+
+            renderUnclassifiedFlavors() {
+                const container = this.dom.unclassifiedFlavors;
+                const unclassified = this.stats.unclassified;
+                const flavors = Object.keys(unclassified).sort();
+                
+                const filteredFlavors = flavors.filter(flavor => unclassified[flavor] > 0);
+                
+                if (filteredFlavors.length === 0) {
+                    container.innerHTML = '<div class="empty-state">暂无未识别的口味</div>';
+                    return;
+                }
+                
+                let html = '';
+                filteredFlavors.forEach(flavor => {
+                    const quantity = unclassified[flavor] || 0;
+                    if (quantity > 0) {
+                        const specialNote = flavor === '红豆' ? 
+                            '<span class="special-note">(请明确为红牛奶或红酸)</span>' : '';
+                        const redBgClass = flavor === '红豆' ? 'red-bg' : '';
+                        
+                        const flavorStats = this.detailedStats.unclassified[flavor] || { sizes: { small: 0, medium: 0, large: 0 } };
+                        const sizeStats = flavorStats.sizes;
+                        
+                        let sizeInfo = '';
+                        if (sizeStats.small > 0 || sizeStats.medium > 0 || sizeStats.large > 0) {
+                            const sizeParts = [];
+                            if (sizeStats.small > 0) sizeParts.push(this.formatFlavorWithSize(flavor, 'small'));
+                            if (sizeStats.medium > 0) sizeParts.push(this.formatFlavorWithSize(flavor, 'medium'));
+                            if (sizeStats.large > 0) sizeParts.push(this.formatFlavorWithSize(flavor, 'large'));
+                            sizeInfo = `<span class="flavor-size">(${sizeParts.join(', ')})</span>`;
+                        }
+                        
+                        html += `
+                            <div class="flavor-item ${redBgClass}">
+                                <span class="flavor-name">${flavor}${sizeInfo}${specialNote}</span>
+                                <div style="display: flex; align-items: center;">
+                                    <span class="flavor-quantity unclassified-quantity">${quantity}</span>
+                                    <button onclick="removeFlavor('unclassified', '${flavor}')" class="remove-btn">
+                                        <span class="fa fa-times"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                const fragment = Utils.createFragment(html);
+                container.innerHTML = '';
+                container.appendChild(fragment);
+            }
+
+            calculateTotals() {
+                const yogurtTotal = Object.values(this.stats.yogurt).reduce((sum, val) => sum + val, 0);
+                const milkTotal = Object.values(this.stats.milk).reduce((sum, val) => sum + val, 0);
+                const freshYogurtTotal = Object.values(this.stats.freshYogurt).reduce((sum, val) => sum + val, 0);
+                const freshMilkTotal = Object.values(this.stats.freshMilk).reduce((sum, val) => sum + val, 0);
+                const unclassifiedTotal = Object.values(this.stats.unclassified).reduce((sum, val) => sum + val, 0);
+                const grandTotal = yogurtTotal + milkTotal + freshYogurtTotal + freshMilkTotal + unclassifiedTotal;
+                
+                this.dom.yogurtTotal.textContent = yogurtTotal;
+                this.dom.milkTotal.textContent = milkTotal;
+                this.dom.freshYogurtTotal.textContent = freshYogurtTotal;
+                this.dom.freshMilkTotal.textContent = freshMilkTotal;
+                this.dom.unclassifiedTotal.textContent = unclassifiedTotal;
+                this.dom.grandTotal.textContent = grandTotal;
+            }
+
+            removeFlavor(category, flavor) {
+                if (confirm(`确定要清除"${flavor}"的统计数据吗？此操作不可恢复。`)) {
+                    this.stats[category][flavor] = 0;
+                    
+                    if (category !== 'unclassified') {
+                        this.detailedStats[category][flavor] = {
+                            total: 0,
+                            sizes: { small: 0, medium: 0, large: 0 }
+                        };
+                    } else {
+                        delete this.stats.unclassified[flavor];
+                        delete this.detailedStats.unclassified[flavor];
+                    }
+                    
+                    delete this.inputStructure.flavorMap[flavor];
+                    this.itemOrder = this.itemOrder.filter(key => !key.startsWith(flavor));
+                    this.addedItemsWithSize = this.addedItemsWithSize.filter(
+                        item => item.normalizedFlavor !== flavor
+                    );
+                    
+                    this.inputStructure.lines = this.inputStructure.lines.filter(line => 
+                        line.items.length > 0
+                    );
+                    
+                    this.renderAllFlavors();
+                    Utils.showToast(`已清除"${flavor}"的统计数据`, "info");
+                    this.saveData();
+                }
+            }
+
+            clearAll() {
+                this.dom.inputField.value = '';
+                this.dom.inputField.style.height = '';
+                
+                this.initializeStats();
+                
+                this.stats.unclassified = {};
+                this.detailedStats.unclassified = {};
+                
+                this.inputStructure = { lines: [], flavorMap: {} };
+                this.addedItemsWithSize = [];
+                this.itemOrder = [];
+                
+                this.renderAllFlavors();
+                Utils.showToast("已清空所有统计数据和输入内容", "info");
+                this.dataManager.clearData();
+            }
+
+            async copyStatistics() {
+                const grandTotal = parseInt(this.dom.grandTotal.textContent, 10);
+                if (grandTotal === 0) {
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.NO_DATA_TO_COPY.message, 
+                        'error', 
+                        AppConfig.ERROR_CODES.NO_DATA_TO_COPY.code
+                    );
+                    return;
+                }
+                
+                const originalText = this.dom.copyBtn.innerHTML;
+                Utils.setButtonLoading(this.dom.copyBtn, true, originalText);
+                
+                try {
+                    const now = new Date();
+                    const formattedTime = Utils.formatDateTime(now);
+                    
+                    let copyParts = [`好1多口味统计结果 (${formattedTime})\n\n`];
+                    
+                    for (const category in this.config.FLAVOR_CATEGORIES) {
+                        const categoryData = this.config.FLAVOR_CATEGORIES[category];
+                        const categoryTotal = Object.values(this.stats[category]).reduce((sum, val) => sum + val, 0);
+                        
+                        if (categoryTotal > 0) {
+                            copyParts.push(`${categoryData.name}\n口味\t总量\n`);
+                            
+                            const flavorsWithQuantity = [];
+                            categoryData.flavors.forEach(flavor => {
+                                const quantity = this.stats[category][flavor] || 0;
+                                if (quantity > 0) {
+                                    flavorsWithQuantity.push({ flavor, quantity });
+                                }
+                            });
+                            
+                            flavorsWithQuantity.sort((a, b) => b.quantity - a.quantity);
+                            
+                            flavorsWithQuantity.forEach(item => {
+                                let displayFlavor = item.flavor;
+                                if ((category === 'yogurt' || category === 'milk' || 
+                                     category === 'freshYogurt' || category === 'freshMilk') && 
+                                    this.detailedStats[category][item.flavor]) {
+                                    
+                                    const flavorStats = this.detailedStats[category][item.flavor] || { sizes: { small: 0, medium: 0, large: 0 } };
+                                    const sizeStats = flavorStats.sizes;
+                                    const sizeParts = [];
+                                    if (sizeStats.small > 0) sizeParts.push(this.formatFlavorWithSize(item.flavor, 'small'));
+                                    if (sizeStats.medium > 0) sizeParts.push(this.formatFlavorWithSize(item.flavor, 'medium'));
+                                    if (sizeStats.large > 0) sizeParts.push(this.formatFlavorWithSize(item.flavor, 'large'));
+                                    
+                                    if (sizeParts.length > 0) {
+                                        displayFlavor = sizeParts.join('、');
+                                    }
+                                }
+                                
+                                copyParts.push(`${displayFlavor}\t${item.quantity}\n`);
+                            });
+                            
+                            copyParts.push(`小计\t${categoryTotal}\n\n`);
+                        }
+                    }
+                    
+                    const unclassifiedTotal = Object.values(this.stats.unclassified).reduce((sum, val) => sum + val, 0);
+                    if (unclassifiedTotal > 0) {
+                        copyParts.push(`未识别的口味\n口味\t总量\n`);
+                        
+                        const unclassifiedFlavors = Object.keys(this.stats.unclassified)
+                            .map(flavor => ({ flavor, quantity: this.stats.unclassified[flavor] }))
+                            .filter(item => item.quantity > 0)
+                            .sort((a, b) => b.quantity - a.quantity);
+                        
+                        unclassifiedFlavors.forEach(item => {
+                            let displayFlavor = item.flavor;
+                            if (this.detailedStats.unclassified[item.flavor]) {
+                                const flavorStats = this.detailedStats.unclassified[item.flavor] || { sizes: { small: 0, medium: 0, large: 0 } };
+                                const sizeStats = flavorStats.sizes;
+                                const sizeParts = [];
+                                if (sizeStats.small > 0) sizeParts.push(this.formatFlavorWithSize(item.flavor, 'small'));
+                                if (sizeStats.medium > 0) sizeParts.push(this.formatFlavorWithSize(item.flavor, 'medium'));
+                                if (sizeStats.large > 0) sizeParts.push(this.formatFlavorWithSize(item.flavor, 'large'));
+                                
+                                if (sizeParts.length > 0) {
+                                    displayFlavor = sizeParts.join('、');
+                                }
+                            }
+                            
+                            copyParts.push(`${displayFlavor}\t${item.quantity}\n`);
+                        });
+                        
+                        copyParts.push(`小计\t${unclassifiedTotal}\n\n`);
+                    }
+                    
+                    copyParts.push(`总合计\t${grandTotal}\n`);
+                    const copyText = copyParts.join('');
+                    
+                    if (navigator.clipboard?.writeText) {
+                        await navigator.clipboard.writeText(copyText);
+                        Utils.showToast("统计结果已成功复制到剪贴板（格式符合Excel规则）", "success");
+                    } else {
+                        const textarea = document.createElement('textarea');
+                        textarea.value = copyText;
+                        textarea.style.position = 'fixed';
+                        textarea.style.opacity = '0';
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        
+                        try {
+                            const successful = document.execCommand('copy');
+                            if (successful) {
+                                Utils.showToast("统计结果已复制到剪贴板", "success");
+                            } else {
+                                throw new Error("无法执行复制命令");
+                            }
+                        } catch (execErr) {
+                            throw execErr;
+                        } finally {
+                            document.body.removeChild(textarea);
+                        }
+                    }
+                } catch (err) {
+                    console.error('复制失败:', err);
+                    Utils.showToast(
+                        `复制失败: ${err.message}`, 
+                        'error', 
+                        AppConfig.ERROR_CODES.CLIPBOARD_READ_FAILED.code
+                    );
+                } finally {
+                    Utils.setButtonLoading(this.dom.copyBtn, false, originalText);
+                }
+            }
+
+            async copyFlavorResults() {
+                const grandTotal = parseInt(this.dom.grandTotal.textContent, 10);
+                if (grandTotal === 0) {
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.NO_DATA_TO_COPY.message, 
+                        'error', 
+                        AppConfig.ERROR_CODES.NO_DATA_TO_COPY.code
+                    );
+                    return;
+                }
+                
+                const originalText = this.dom.copyResultsBtn.innerHTML;
+                Utils.setButtonLoading(this.dom.copyResultsBtn, true, originalText);
+                
+                try {
+                    const lineGroups = {};
+                    
+                    if (this.addedItemsWithSize.length > 0) {
+                        this.addedItemsWithSize.forEach(item => {
+                            // 使用新的格式化方法
+                            const displayFlavor = this.formatFlavorWithSize(item.normalizedFlavor, item.size);
+                            
+                            if (!lineGroups[item.lineIndex]) lineGroups[item.lineIndex] = [];
+                            lineGroups[item.lineIndex].push(`${displayFlavor} ×${item.quantity}`);
+                        });
+                    } else if (this.inputStructure.lines.length > 0) {
+                        this.inputStructure.lines.forEach(line => {
+                            if (line.isEmpty) {
+                                lineGroups[line.lineIndex] = [];
+                                return;
+                            }
+                            
+                            lineGroups[line.lineIndex] = [];
+                            
+                            line.items.forEach(item => {
+                                const parsed = this.parseItemForStructure(item);
+                                if (parsed) {
+                                    const selectedSize = this.getSelectedSize();
+                                    // 使用新的格式化方法
+                                    const displayFlavor = this.formatFlavorWithSize(parsed.flavor, selectedSize);
+                                    
+                                    lineGroups[line.lineIndex].push(`${displayFlavor} ×${parsed.quantity}`);
+                                }
+                            });
+                        });
+                    }
+                    
+                    const sortedLineNumbers = Object.keys(lineGroups).map(Number).sort((a, b) => a - b);
+                    const copyLines = sortedLineNumbers.map(lineIndex => 
+                        lineGroups[lineIndex].join(', ')
+                    );
+                    
+                    const filteredLines = copyLines.filter(line => line.trim() !== '');
+                    const copyText = filteredLines.join('\n');
+                    
+                    if (navigator.clipboard?.writeText) {
+                        await navigator.clipboard.writeText(copyText);
+                        Utils.showToast("口味结果已按原始输入格式复制到剪贴板，保持原始行列和数量", "success");
+                    } else {
+                        const textarea = document.createElement('textarea');
+                        textarea.value = copyText;
+                        textarea.style.position = 'fixed';
+                        textarea.style.opacity = '0';
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        
+                        try {
+                            const successful = document.execCommand('copy');
+                            if (successful) {
+                                Utils.showToast("口味结果已按原始输入格式复制到剪贴板，保持原始行列和数量", "success");
+                            } else {
+                                throw new Error("无法执行复制命令");
+                            }
+                        } catch (execErr) {
+                            throw execErr;
+                        } finally {
+                            document.body.removeChild(textarea);
+                        }
+                    }
+                } catch (err) {
+                    console.error('复制失败:', err);
+                    Utils.showToast(
+                        `复制失败: ${err.message}`, 
+                        'error', 
+                        AppConfig.ERROR_CODES.CLIPBOARD_READ_FAILED.code
+                    );
+                } finally {
+                    Utils.setButtonLoading(this.dom.copyResultsBtn, false, originalText);
+                }
+            }
+
+            exportToExcel() {
+                const grandTotal = parseInt(this.dom.grandTotal.textContent, 10);
+                if (grandTotal === 0) {
+                    Utils.showToast(
+                        AppConfig.ERROR_CODES.NO_DATA_TO_EXPORT.message, 
+                        'error', 
+                        AppConfig.ERROR_CODES.NO_DATA_TO_EXPORT.code
+                    );
+                    return;
+                }
+                
+                const originalText = this.dom.exportBtn.innerHTML;
+                Utils.setButtonLoading(this.dom.exportBtn, true, originalText);
+                
+                try {
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.aoa_to_sheet([]);
+                    
+                    let rowIndex = 0;
+                    
+                    const exportTime = new Date().toLocaleString();
+                    XLSX.utils.sheet_add_aoa(ws, [["好1多口味统计数据", "", "导出时间:", exportTime]], { origin: rowIndex++ });
+                    
+                    rowIndex++;
+                    
+                    for (const category in this.config.FLAVOR_CATEGORIES) {
+                        const categoryData = this.config.FLAVOR_CATEGORIES[category];
+                        
+                        XLSX.utils.sheet_add_aoa(ws, [[categoryData.name, "", "", "", ""]], { origin: rowIndex++ });
+                        XLSX.utils.sheet_add_aoa(ws, [["口味", "总量", "200g(小)", "450g(中)", "950g(大)"]], { origin: rowIndex++ });
+                        
+                        let hasData = false;
+                        categoryData.flavors.forEach(flavor => {
+                            const quantity = this.stats[category][flavor] || 0;
+                            if (quantity > 0) {
+                                let displayFlavor = flavor;
+                                
+                                const flavorStats = this.detailedStats[category][flavor] || { sizes: { small: 0, medium: 0, large: 0 } };
+                                const sizes = flavorStats.sizes;
+                                XLSX.utils.sheet_add_aoa(ws, [[
+                                    displayFlavor, 
+                                    quantity, 
+                                    sizes.small,
+                                    sizes.medium,
+                                    sizes.large
+                                ]], { origin: rowIndex++ });
+                                
+                                if ((category === 'yogurt' || category === 'milk' || 
+                                     category === 'freshYogurt' || category === 'freshMilk') && 
+                                    (sizes.small > 0 || sizes.medium > 0 || sizes.large > 0)) {
+                                    
+                                    if (sizes.small > 0) {
+                                        // 使用新的格式化方法
+                                        XLSX.utils.sheet_add_aoa(ws, [[this.formatFlavorWithSize(flavor, 'small'), sizes.small, sizes.small, 0, 0]], { origin: rowIndex++ });
+                                    }
+                                    if (sizes.medium > 0) {
+                                        // 使用新的格式化方法
+                                        XLSX.utils.sheet_add_aoa(ws, [[this.formatFlavorWithSize(flavor, 'medium'), sizes.medium, 0, sizes.medium, 0]], { origin: rowIndex++ });
+                                    }
+                                    if (sizes.large > 0) {
+                                        // 使用新的格式化方法
+                                        XLSX.utils.sheet_add_aoa(ws, [[this.formatFlavorWithSize(flavor, 'large'), sizes.large, 0, 0, sizes.large]], { origin: rowIndex++ });
+                                    }
+                                }
+                                
+                                hasData = true;
+                            }
+                        });
+                        
+                        if (hasData) {
+                            const total = Object.values(this.stats[category]).reduce((sum, val) => sum + val, 0);
+                            XLSX.utils.sheet_add_aoa(ws, [["小计", total, "", "", ""]], { origin: rowIndex++ });
+                        }
+                        
+                        rowIndex++;
+                    }
+                    
+                    const unclassifiedFlavors = Object.keys(this.stats.unclassified).sort();
+                    let hasUnclassifiedData = false;
+                    unclassifiedFlavors.forEach(flavor => {
+                        if ((this.stats.unclassified[flavor] || 0) > 0) hasUnclassifiedData = true;
+                    });
+                    
+                    if (hasUnclassifiedData) {
+                        XLSX.utils.sheet_add_aoa(ws, [["未识别的口味", "", "", "", ""]], { origin: rowIndex++ });
+                        XLSX.utils.sheet_add_aoa(ws, [["口味", "总量", "200g(小)", "450g(中)", "950g(大)"]], { origin: rowIndex++ });
+                        
+                        unclassifiedFlavors.forEach(flavor => {
+                            const quantity = this.stats.unclassified[flavor] || 0;
+                            if (quantity > 0) {
+                                const flavorStats = this.detailedStats.unclassified[flavor] || { sizes: { small: 0, medium: 0, large: 0 } };
+                                const sizes = flavorStats.sizes;
+                                XLSX.utils.sheet_add_aoa(ws, [[
+                                    flavor, 
+                                    quantity, 
+                                    sizes.small,
+                                    sizes.medium,
+                                    sizes.large
+                                ]], { origin: rowIndex++ });
+                                
+                                if (sizes.small > 0 || sizes.medium > 0 || sizes.large > 0) {
+                                    if (sizes.small > 0) {
+                                        // 使用新的格式化方法
+                                        XLSX.utils.sheet_add_aoa(ws, [[this.formatFlavorWithSize(flavor, 'small'), sizes.small, sizes.small, 0, 0]], { origin: rowIndex++ });
+                                    }
+                                    if (sizes.medium > 0) {
+                                        // 使用新的格式化方法
+                                        XLSX.utils.sheet_add_aoa(ws, [[this.formatFlavorWithSize(flavor, 'medium'), sizes.medium, 0, sizes.medium, 0]], { origin: rowIndex++ });
+                                    }
+                                    if (sizes.large > 0) {
+                                        // 使用新的格式化方法
+                                        XLSX.utils.sheet_add_aoa(ws, [[this.formatFlavorWithSize(flavor, 'large'), sizes.large, 0, 0, sizes.large]], { origin: rowIndex++ });
+                                    }
+                                }
+                            }
+                        });
+                        
+                        const unclassifiedTotal = Object.values(this.stats.unclassified).reduce((sum, val) => sum + val, 0);
+                        XLSX.utils.sheet_add_aoa(ws, [["小计", unclassifiedTotal, "", "", ""]], { origin: rowIndex++ });
+                        
+                        rowIndex++;
+                    }
+                    
+                    XLSX.utils.sheet_add_aoa(ws, [["总合计", grandTotal, "", "", ""]], { origin: rowIndex++ });
+                    
+                    const wscols = [
+                        {wch: 20}, {wch: 8}, {wch: 10}, {wch: 10}, {wch: 10}
+                    ];
+                    ws['!cols'] = wscols;
+                    
+                    XLSX.utils.book_append_sheet(wb, ws, "口味统计");
+                    
+                    const today = new Date().toISOString().split('T')[0];
+                    XLSX.writeFile(wb, `好1多口味统计_${today}.xlsx`);
+                    
+                    Utils.showToast("数据已成功导出为Excel文件", "success");
+                } catch (error) {
+                    console.error("导出错误:", error);
+                    Utils.showToast(
+                        `${AppConfig.ERROR_CODES.EXPORT_FAILED.message}: ${error.message}`, 
+                        'error', 
+                        AppConfig.ERROR_CODES.EXPORT_FAILED.code
+                    );
+                } finally {
+                    Utils.setButtonLoading(this.dom.exportBtn, false, originalText);
+                }
+            }
+
+            saveData() {
+                this.dataManager.saveData({
+                    stats: this.stats,
+                    detailedStats: this.detailedStats,
+                    inputStructure: this.inputStructure,
+                    addedItemsWithSize: this.addedItemsWithSize,
+                    itemOrder: this.itemOrder
+                });
+            }
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const app = new FlavorStatsApp(AppConfig);
+                Utils.showToast("应用已成功加载，支持Excel格式粘贴", "success");
+            } catch (error) {
+                console.error("应用初始化失败:", error);
+                Utils.showToast(
+                    `${AppConfig.ERROR_CODES.UNKNOWN_ERROR.message}: ${error.message}`, 
+                    'error', 
+                    AppConfig.ERROR_CODES.UNKNOWN_ERROR.code
+                );
+            }
+        });
+    </script>
+</body>
+</html>
