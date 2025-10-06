@@ -1052,6 +1052,39 @@
             }
         }
         
+        // 兼容的复制到剪贴板函数
+        async function copyToClipboard(text) {
+            try {
+                // 优先使用现代API
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    return;
+                }
+                
+                // 降级到传统方法
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (!successful) {
+                        throw new Error('execCommand copy failed');
+                    }
+                } finally {
+                    document.body.removeChild(textArea);
+                }
+            } catch (err) {
+                console.error('复制失败:', err);
+                throw new Error('复制到剪贴板失败，请手动复制内容');
+            }
+        }
+        
         // 显示提示信息 - 使用右下角Toast提示
         function showAlert(message, type = 'info', code = null, duration = 3000) {
             let container = document.getElementById('toastContainer');
@@ -1091,7 +1124,16 @@
         async function pasteFromClipboard() {
             try {
                 showAlert('正在读取剪贴板内容...', 'info', null, 2000);
-                const text = await navigator.clipboard.readText();
+                
+                let text = '';
+                // 尝试使用现代API
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    text = await navigator.clipboard.readText();
+                } else {
+                    // 降级到传统方法
+                    showAlert('请手动粘贴内容到输入框中', 'warning');
+                    return;
+                }
                 
                 if (!text.trim()) {
                     showAlert('剪贴板内容为空', 'warning');
@@ -1869,7 +1911,8 @@
                 copyParts.push(`总合计\t${grandTotal}\n`);
                 const copyText = copyParts.join('');
                 
-                await navigator.clipboard.writeText(copyText);
+                // 使用兼容的复制方法
+                await copyToClipboard(copyText);
                 showAlert(`✅ 统计结果已复制到剪贴板 (${copyText.length} 字符)`, 'success');
             } catch (err) {
                 console.error('复制统计结果失败:', err);
@@ -1925,7 +1968,8 @@
                 const filteredLines = copyLines.filter(line => line.trim() !== '');
                 const copyText = filteredLines.join('\n');
                 
-                await navigator.clipboard.writeText(copyText);
+                // 使用兼容的复制方法
+                await copyToClipboard(copyText);
                 
                 // 将结果显示在右侧的文本框中
                 document.getElementById('flavorResults').value = copyText;
@@ -2389,7 +2433,8 @@
                     text += `${item.name}\t${item.phone}\t${item.address}\n`;
                 });
                 
-                await navigator.clipboard.writeText(text);
+                // 使用兼容的复制方法
+                await copyToClipboard(text);
                 showAlert(`✅ 已复制 ${completeResults.length} 条数据到剪贴板`, 'success');
             } catch (err) {
                 console.error('复制快递数据失败:', err);
@@ -2775,4 +2820,3 @@
     </script>
 </body>
 </html>
-
