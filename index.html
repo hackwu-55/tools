@@ -210,9 +210,69 @@
             resize: vertical;
         }
         
+        .size-input-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .size-input-column {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .size-input-column .input-group {
+            margin-bottom: 0;
+        }
+        
+        .size-input-column textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        .results-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .size-results-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .size-results-column {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .size-results-column .input-group {
+            margin-bottom: 1rem;
+        }
+        
+        .size-results-column textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        .size-results-column .btn {
+            align-self: flex-start;
+        }
+        
         /* 响应式设计 */
         @media (max-width: 768px) {
             .input-columns {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .size-input-columns {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .size-results-columns {
                 grid-template-columns: 1fr;
                 gap: 15px;
             }
@@ -588,58 +648,111 @@
                 <!-- 输入区域 -->
                 <div class="stat-card">
                     <div class="input-section">
-                        <!-- 两栏布局 -->
-                        <div class="input-columns">
-                            <!-- 左栏：输入口味 -->
-                            <div class="input-column">
+                        <!-- 三栏布局：小、中、大规格独立输入 -->
+                        <div class="size-input-columns">
+                            <!-- 小规格输入栏 -->
+                            <div class="size-input-column">
                                 <div class="input-group">
                                     <label>
-                                        输入口味（支持多种格式：菠萝×1、香橙×3、有机抹茶酸奶5，支持Excel格式粘贴）
+                                        小规格口味 (200g)
                                     </label>
                                     <textarea 
-                                        id="flavorInput" 
-                                        placeholder="支持多行输入和Excel格式粘贴，例如：
-有机小抹茶 3，小猕猴桃 3，小菠萝 12，红牛奶 5
-小鲜橙派 2，小黄桃 4" 
+                                        id="smallFlavorInput" 
+                                        placeholder="输入小规格口味，例如：
+菠萝×1、香橙×3、有机抹茶酸奶5
+支持多种格式输入" 
                                     ></textarea>
                                 </div>
                             </div>
                             
-                            <!-- 右栏：复制口味结果显示 -->
-                            <div class="input-column">
+                            <!-- 中规格输入栏 -->
+                            <div class="size-input-column">
                                 <div class="input-group">
                                     <label>
-                                        复制口味结果显示
+                                        中规格口味 (450g)
                                     </label>
                                     <textarea 
-                                        id="flavorResults" 
-                                        placeholder="点击添加并统计按钮后显示"
-                                        readonly
+                                        id="mediumFlavorInput" 
+                                        placeholder="输入中规格口味，例如：
+菠萝×1、香橙×3、有机抹茶酸奶5
+支持多种格式输入" 
+                                    ></textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- 大规格输入栏 -->
+                            <div class="size-input-column">
+                                <div class="input-group">
+                                    <label>
+                                        大规格口味 (950g)
+                                    </label>
+                                    <textarea 
+                                        id="largeFlavorInput" 
+                                        placeholder="输入大规格口味，例如：
+菠萝×1、香橙×3、有机抹茶酸奶5
+支持多种格式输入" 
                                     ></textarea>
                                 </div>
                             </div>
                         </div>
                         
-                            <!-- 规格选择 -->
-                        <div class="size-selection">
-                            <div class="size-option">
-                                    <label>
-                                        <input type="radio" name="size" value="small" checked> 小 (200g)
-                                    </label>
+                        <!-- 复制口味结果显示 - 三个独立区域 -->
+                        <div class="results-section">
+                            <div class="size-results-columns">
+                                <!-- 小规格结果显示 -->
+                                <div class="size-results-column">
+                                    <div class="input-group">
+                                        <label>
+                                            小规格口味结果 (200g)
+                                        </label>
+                                        <textarea 
+                                            id="smallFlavorResults" 
+                                            placeholder="小规格口味结果将显示在这里"
+                                            readonly
+                                        ></textarea>
+                                    </div>
+                                    <button id="copySmallResultsBtn" class="btn btn-info">
+                                        <span class="fa fa-copy"></span>复制小规格结果
+                                    </button>
+                                </div>
+                                
+                                <!-- 中规格结果显示 -->
+                                <div class="size-results-column">
+                                    <div class="input-group">
+                                        <label>
+                                            中规格口味结果 (450g)
+                                        </label>
+                                        <textarea 
+                                            id="mediumFlavorResults" 
+                                            placeholder="中规格口味结果将显示在这里"
+                                            readonly
+                                        ></textarea>
+                                    </div>
+                                    <button id="copyMediumResultsBtn" class="btn btn-info">
+                                        <span class="fa fa-copy"></span>复制中规格结果
+                                    </button>
+                                </div>
+                                
+                                <!-- 大规格结果显示 -->
+                                <div class="size-results-column">
+                                    <div class="input-group">
+                                        <label>
+                                            大规格口味结果 (950g)
+                                        </label>
+                                        <textarea 
+                                            id="largeFlavorResults" 
+                                            placeholder="大规格口味结果将显示在这里"
+                                            readonly
+                                        ></textarea>
+                                    </div>
+                                    <button id="copyLargeResultsBtn" class="btn btn-info">
+                                        <span class="fa fa-copy"></span>复制大规格结果
+                                    </button>
+                                </div>
                             </div>
-                            <div class="size-option">
-                                    <label>
-                                        <input type="radio" name="size" value="medium"> 中 (450g)
-                                    </label>
-                            </div>
-                            <div class="size-option">
-                                    <label>
-                                        <input type="radio" name="size" value="large"> 大 (950g)
-                                    </label>
                         </div>
-                    </div>
-                    
-                            <p class="size-note">规格说明：小表示200g，中表示450g，大表示950g；支持逗号(,)、制表符(Excel)、换行符作为分隔符</p>
+                        
+                        <p class="size-note">规格说明：小表示200g，中表示450g，大表示950g；支持逗号(,)、制表符(Excel)、换行符作为分隔符</p>
                         </div>
                     <div class="button-group">
                             <button id="pasteBtn" class="btn btn-primary">
@@ -651,8 +764,8 @@
                             <button id="copyBtn" class="btn btn-info">
                                 <span class="fa fa-copy"></span>复制统计结果
                             </button>
-                            <button id="copyResultsBtn" class="btn btn-warning">
-                                <span class="fa fa-copy"></span>复制口味结果
+                            <button id="copyAllResultsBtn" class="btn btn-warning">
+                                <span class="fa fa-copy"></span>全复制口味结果
                             </button>
                             <button id="clearBtn" class="btn btn-secondary">
                                 <span class="fa fa-trash"></span>清空
@@ -939,8 +1052,12 @@
             
             // 经典系列牛奶别名
             "AD钙": "AD钙奶",
+            "ad钙": "AD钙奶",
+            "ad钙奶": "AD钙奶",
+            "AD钙奶": "AD钙奶",
             "黑谷物": "黑牛奶",
             "QQ蜂蜜": "QQ奶",
+            "qq蜂蜜": "QQ奶",
             "蜂蜜": "QQ奶",
             "蜂蜜1": "QQ奶",
             "浓": "特浓",
@@ -1021,7 +1138,7 @@
             splitItems: /[,，\t、]+/,
             splitLines: /\n/,
             sizeIdentifier: /(小|中|大)/,
-            quantityWords: /(盒|瓶|杯)/g,
+            quantityWords: /(盒|瓶|杯|个)/g,
             symbolCleaner: /[×x*]/g,
             sizePattern: /(小|中|大)/,
             // 无分隔符格式的正则表达式
@@ -1140,17 +1257,63 @@
                     return;
                 }
                 
-                document.getElementById('flavorInput').value = text;
-                showAlert(`已从剪贴板粘贴内容 (${text.length} 字符)`, 'success');
+                // 智能分配到不同规格的输入栏
+                const { smallContent, mediumContent, largeContent } = distributeContentBySize(text);
+                
+                if (smallContent) {
+                    document.getElementById('smallFlavorInput').value = smallContent;
+                }
+                if (mediumContent) {
+                    document.getElementById('mediumFlavorInput').value = mediumContent;
+                }
+                if (largeContent) {
+                    document.getElementById('largeFlavorInput').value = largeContent;
+                }
+                
+                showAlert(`已从剪贴板粘贴内容并智能分配到规格输入栏 (${text.length} 字符)`, 'success');
             } catch (err) {
                 console.error('剪贴板访问失败:', err);
                 showAlert('无法访问剪贴板，请手动粘贴内容', 'error');
             }
         }
         
+        // 根据规格智能分配内容
+        function distributeContentBySize(text) {
+            const lines = text.split('\n');
+            const smallContent = [];
+            const mediumContent = [];
+            const largeContent = [];
+            
+            lines.forEach(line => {
+                if (line.trim() === '') return;
+                
+                // 检查是否包含规格标识
+                if (line.includes('小') || line.includes('200g')) {
+                    smallContent.push(line);
+                } else if (line.includes('中') || line.includes('450g')) {
+                    mediumContent.push(line);
+                } else if (line.includes('大') || line.includes('950g')) {
+                    largeContent.push(line);
+                } else {
+                    // 如果没有明确规格标识，默认分配到小规格
+                    smallContent.push(line);
+                }
+            });
+            
+            return {
+                smallContent: smallContent.join('\n'),
+                mediumContent: mediumContent.join('\n'),
+                largeContent: largeContent.join('\n')
+            };
+        }
+        
         function processFlavors() {
-            const input = document.getElementById('flavorInput').value.trim();
-            if (!input) {
+            // 获取三个规格的输入
+            const smallInput = document.getElementById('smallFlavorInput').value.trim();
+            const mediumInput = document.getElementById('mediumFlavorInput').value.trim();
+            const largeInput = document.getElementById('largeFlavorInput').value.trim();
+            
+            if (!smallInput && !mediumInput && !largeInput) {
                 showAlert('请输入口味信息', 'warning');
                 return;
             }
@@ -1158,12 +1321,58 @@
             try {
                 showAlert('正在解析口味信息...', 'info', null, 2000);
                 
-                const selectedSize = document.querySelector('input[name="size"]:checked').value;
-                saveInputStructure(input);
-                
-                const lines = input.split('\n');
                 const parsedItems = [];
                 let processed = 0;
+                
+                // 处理小规格输入
+                if (smallInput) {
+                    const smallItems = processSizeInput(smallInput, 'small');
+                    parsedItems.push(...smallItems);
+                    processed += smallItems.length;
+                }
+                
+                // 处理中规格输入
+                if (mediumInput) {
+                    const mediumItems = processSizeInput(mediumInput, 'medium');
+                    parsedItems.push(...mediumItems);
+                    processed += mediumItems.length;
+                }
+                
+                // 处理大规格输入
+                if (largeInput) {
+                    const largeItems = processSizeInput(largeInput, 'large');
+                    parsedItems.push(...largeItems);
+                    processed += largeItems.length;
+                }
+            
+                if (processed > 0) {
+                    updateStatistics(parsedItems);
+                    updateFlavorDisplay();
+                    // 不再清空输入框，只有点击清空按钮才清空
+                    
+                    // 计算实际总数
+                    const grandTotal = Object.values(flavorStats).reduce((sum, category) => {
+                        return sum + Object.values(category).reduce((catSum, val) => catSum + val, 0);
+                    }, 0);
+                    
+                    // 自动生成并显示复制口味结果
+                    generateAndDisplayFlavorResults();
+                    
+                    showAlert(`✅ 成功添加 ${processed} 个口味项目，当前总数: ${grandTotal}`, 'success');
+                    saveFlavorData();
+                } else {
+                    showAlert('⚠️ 未识别到有效的口味信息，请检查输入格式', 'warning');
+                }
+            } catch (error) {
+                console.error('处理口味信息时出错:', error);
+                showAlert(`❌ 处理口味信息时出错: ${error.message}`, 'error');
+            }
+        }
+        
+        // 处理指定规格的输入
+        function processSizeInput(input, size) {
+            const lines = input.split('\n');
+            const parsedItems = [];
             
             lines.forEach((line, lineIndex) => {
                 if (line.trim() === '') return;
@@ -1191,9 +1400,9 @@
                     }
                 }
                 
-                    items.forEach(item => {
-                    const result = parseFlavorItem(item, selectedSize);
-                        if (result) {
+                items.forEach(item => {
+                    const result = parseFlavorItem(item, size);
+                    if (result) {
                         result.lineIndex = lineIndex;
                         parsedItems.push(result);
                         addedItemsWithSize.push({
@@ -1208,33 +1417,11 @@
                         if (!itemOrder.includes(orderKey)) {
                             itemOrder.push(orderKey);
                         }
-                            processed++;
-                        }
-                    });
+                    }
+                });
             });
             
-                if (processed > 0) {
-                    updateStatistics(parsedItems);
-                    updateFlavorDisplay();
-                    // 不再清空输入框，只有点击清空按钮才清空
-                    
-                    // 计算实际总数
-                    const grandTotal = Object.values(flavorStats).reduce((sum, category) => {
-                        return sum + Object.values(category).reduce((catSum, val) => catSum + val, 0);
-                    }, 0);
-                    
-                    // 自动生成并显示复制口味结果
-                    generateAndDisplayFlavorResults();
-                    
-                    showAlert(`✅ 成功添加 ${processed} 个口味项目，当前总数: ${grandTotal}`, 'success');
-                    saveFlavorData();
-                } else {
-                    showAlert('⚠️ 未识别到有效的口味信息，请检查输入格式', 'warning');
-                }
-            } catch (error) {
-                console.error('处理口味信息时出错:', error);
-                showAlert(`❌ 处理口味信息时出错: ${error.message}`, 'error');
-            }
+            return parsedItems;
         }
         
         // 检查是否是无分隔符格式
@@ -1930,43 +2117,58 @@
             
             try {
                 showAlert('正在生成口味结果...', 'info', null, 2000);
-                const lineGroups = {};
+                
+                // 按规格和行数组织数据，保持输入时的换行结构
+                const sizeLineGroups = {
+                    small: {},
+                    medium: {},
+                    large: {}
+                };
                 
                 if (addedItemsWithSize.length > 0) {
                     addedItemsWithSize.forEach(item => {
                         const displayFlavor = formatFlavorWithSize(item.normalizedFlavor, item.size);
+                        const sizeKey = item.size;
+                        const lineIndex = item.lineIndex;
                         
-                        if (!lineGroups[item.lineIndex]) lineGroups[item.lineIndex] = [];
-                        lineGroups[item.lineIndex].push(`${displayFlavor} ×${item.quantity}`);
-                    });
-                } else if (inputStructure.lines.length > 0) {
-                    inputStructure.lines.forEach(line => {
-                        if (line.isEmpty) {
-                            lineGroups[line.lineIndex] = [];
-                            return;
+                        if (!sizeLineGroups[sizeKey][lineIndex]) {
+                            sizeLineGroups[sizeKey][lineIndex] = [];
                         }
-                        
-                        lineGroups[line.lineIndex] = [];
-                        
-                        line.items.forEach(item => {
-                            const parsed = parseItemForStructure(item);
-                            if (parsed) {
-                                const selectedSize = document.querySelector('input[name="size"]:checked').value;
-                                const displayFlavor = formatFlavorWithSize(parsed.flavor, selectedSize);
-                                
-                                lineGroups[line.lineIndex].push(`${displayFlavor} ×${parsed.quantity}`);
-                            }
-                        });
+                        sizeLineGroups[sizeKey][lineIndex].push(`${displayFlavor} ×${item.quantity}`);
                     });
                 }
                 
-                const sortedLineNumbers = Object.keys(lineGroups).map(Number).sort((a, b) => a - b);
-                const copyLines = sortedLineNumbers.map(lineIndex => 
-                    lineGroups[lineIndex].join(', ')
-                );
+                // 构建按三个框格式显示的结果，保持换行结构
+                const resultLines = [];
                 
-                const filteredLines = copyLines.filter(line => line.trim() !== '');
-                const copyText = filteredLines.join('\n');
+                // 小规格框
+                if (Object.keys(sizeLineGroups.small).length > 0) {
+                    const smallLines = Object.keys(sizeLineGroups.small)
+                        .map(Number)
+                        .sort((a, b) => a - b)
+                        .map(lineIndex => sizeLineGroups.small[lineIndex].join('，'));
+                    resultLines.push(...smallLines);
+                }
+                
+                // 中规格框
+                if (Object.keys(sizeLineGroups.medium).length > 0) {
+                    const mediumLines = Object.keys(sizeLineGroups.medium)
+                        .map(Number)
+                        .sort((a, b) => a - b)
+                        .map(lineIndex => sizeLineGroups.medium[lineIndex].join('，'));
+                    resultLines.push(...mediumLines);
+                }
+                
+                // 大规格框
+                if (Object.keys(sizeLineGroups.large).length > 0) {
+                    const largeLines = Object.keys(sizeLineGroups.large)
+                        .map(Number)
+                        .sort((a, b) => a - b)
+                        .map(lineIndex => sizeLineGroups.large[lineIndex].join('，'));
+                    resultLines.push(...largeLines);
+                }
+                
+                const copyText = resultLines.join('\n');
                 
                 // 使用兼容的复制方法
                 await copyToClipboard(copyText);
@@ -1986,58 +2188,150 @@
             try {
                 const grandTotal = parseInt(document.getElementById('grandTotal').textContent);
                 if (grandTotal === 0) {
-                    document.getElementById('flavorResults').value = '';
+                    document.getElementById('smallFlavorResults').value = '';
+                    document.getElementById('mediumFlavorResults').value = '';
+                    document.getElementById('largeFlavorResults').value = '';
                     return;
                 }
                 
-                const lineGroups = {};
+                // 按规格和行数组织数据，保持输入时的换行结构
+                const sizeLineGroups = {
+                    small: {},
+                    medium: {},
+                    large: {}
+                };
                 
                 if (addedItemsWithSize.length > 0) {
                     addedItemsWithSize.forEach(item => {
                         const displayFlavor = formatFlavorWithSize(item.normalizedFlavor, item.size);
+                        const sizeKey = item.size;
+                        const lineIndex = item.lineIndex;
                         
-                        if (!lineGroups[item.lineIndex]) lineGroups[item.lineIndex] = [];
-                        lineGroups[item.lineIndex].push(`${displayFlavor} ×${item.quantity}`);
-                    });
-                } else if (inputStructure.lines.length > 0) {
-                    inputStructure.lines.forEach(line => {
-                        if (line.isEmpty) {
-                            lineGroups[line.lineIndex] = [];
-                            return;
+                        if (!sizeLineGroups[sizeKey][lineIndex]) {
+                            sizeLineGroups[sizeKey][lineIndex] = [];
                         }
-                        
-                        lineGroups[line.lineIndex] = [];
-                        
-                        line.items.forEach(item => {
-                            const parsed = parseItemForStructure(item);
-                            if (parsed) {
-                                const selectedSize = document.querySelector('input[name="size"]:checked').value;
-                                const displayFlavor = formatFlavorWithSize(parsed.flavor, selectedSize);
-                                
-                                lineGroups[line.lineIndex].push(`${displayFlavor} ×${parsed.quantity}`);
-                            }
-                        });
+                        sizeLineGroups[sizeKey][lineIndex].push(`${displayFlavor} ×${item.quantity}`);
                     });
                 }
                 
-                const copyLines = [];
-                for (let i = 0; i < Object.keys(lineGroups).length; i++) {
-                    if (lineGroups[i] && lineGroups[i].length > 0) {
-                        copyLines.push(lineGroups[i].join('，'));
-                    } else {
-                        copyLines.push('');
-                    }
+                // 分别生成三个规格的结果
+                // 小规格结果
+                let smallResult = '';
+                if (Object.keys(sizeLineGroups.small).length > 0) {
+                    const smallLines = Object.keys(sizeLineGroups.small)
+                        .map(Number)
+                        .sort((a, b) => a - b)
+                        .map(lineIndex => sizeLineGroups.small[lineIndex].join('，'));
+                    smallResult = smallLines.join('\n');
                 }
+                document.getElementById('smallFlavorResults').value = smallResult;
                 
-                const filteredLines = copyLines.filter(line => line.trim() !== '');
-                const copyText = filteredLines.join('\n');
+                // 中规格结果
+                let mediumResult = '';
+                if (Object.keys(sizeLineGroups.medium).length > 0) {
+                    const mediumLines = Object.keys(sizeLineGroups.medium)
+                        .map(Number)
+                        .sort((a, b) => a - b)
+                        .map(lineIndex => sizeLineGroups.medium[lineIndex].join('，'));
+                    mediumResult = mediumLines.join('\n');
+                }
+                document.getElementById('mediumFlavorResults').value = mediumResult;
                 
-                // 将结果显示在右侧的文本框中
-                document.getElementById('flavorResults').value = copyText;
+                // 大规格结果
+                let largeResult = '';
+                if (Object.keys(sizeLineGroups.large).length > 0) {
+                    const largeLines = Object.keys(sizeLineGroups.large)
+                        .map(Number)
+                        .sort((a, b) => a - b)
+                        .map(lineIndex => sizeLineGroups.large[lineIndex].join('，'));
+                    largeResult = largeLines.join('\n');
+                }
+                document.getElementById('largeFlavorResults').value = largeResult;
                 
             } catch (error) {
                 console.error('生成口味结果失败:', error);
-                document.getElementById('flavorResults').value = '';
+                document.getElementById('smallFlavorResults').value = '';
+                document.getElementById('mediumFlavorResults').value = '';
+                document.getElementById('largeFlavorResults').value = '';
+            }
+        }
+        
+        // 复制小规格口味结果
+        async function copySmallFlavorResults() {
+            const smallResult = document.getElementById('smallFlavorResults').value.trim();
+            if (!smallResult) {
+                showAlert('⚠️ 没有小规格口味数据可复制', 'warning');
+                return;
+            }
+            
+            try {
+                await copyToClipboard(smallResult);
+                showAlert(`✅ 小规格口味结果已复制到剪贴板 (${smallResult.length} 字符)`, 'success');
+            } catch (err) {
+                console.error('复制小规格口味结果失败:', err);
+                showAlert(`❌ 复制失败: ${err.message}`, 'error');
+            }
+        }
+        
+        // 复制中规格口味结果
+        async function copyMediumFlavorResults() {
+            const mediumResult = document.getElementById('mediumFlavorResults').value.trim();
+            if (!mediumResult) {
+                showAlert('⚠️ 没有中规格口味数据可复制', 'warning');
+                return;
+            }
+            
+            try {
+                await copyToClipboard(mediumResult);
+                showAlert(`✅ 中规格口味结果已复制到剪贴板 (${mediumResult.length} 字符)`, 'success');
+            } catch (err) {
+                console.error('复制中规格口味结果失败:', err);
+                showAlert(`❌ 复制失败: ${err.message}`, 'error');
+            }
+        }
+        
+        // 复制大规格口味结果
+        async function copyLargeFlavorResults() {
+            const largeResult = document.getElementById('largeFlavorResults').value.trim();
+            if (!largeResult) {
+                showAlert('⚠️ 没有大规格口味数据可复制', 'warning');
+                return;
+            }
+            
+            try {
+                await copyToClipboard(largeResult);
+                showAlert(`✅ 大规格口味结果已复制到剪贴板 (${largeResult.length} 字符)`, 'success');
+            } catch (err) {
+                console.error('复制大规格口味结果失败:', err);
+                showAlert(`❌ 复制失败: ${err.message}`, 'error');
+            }
+        }
+        
+        // 全复制口味结果（复制所有三个规格）
+        async function copyAllFlavorResults() {
+            const smallResult = document.getElementById('smallFlavorResults').value.trim();
+            const mediumResult = document.getElementById('mediumFlavorResults').value.trim();
+            const largeResult = document.getElementById('largeFlavorResults').value.trim();
+            
+            if (!smallResult && !mediumResult && !largeResult) {
+                showAlert('⚠️ 没有口味数据可复制', 'warning');
+                return;
+            }
+            
+            try {
+                showAlert('正在生成全口味结果...', 'info', null, 2000);
+                
+                const allResults = [];
+                if (smallResult) allResults.push(smallResult);
+                if (mediumResult) allResults.push(mediumResult);
+                if (largeResult) allResults.push(largeResult);
+                
+                const copyText = allResults.join('\n');
+                await copyToClipboard(copyText);
+                showAlert(`✅ 全口味结果已复制到剪贴板 (${copyText.length} 字符)`, 'success');
+            } catch (err) {
+                console.error('复制全口味结果失败:', err);
+                showAlert(`❌ 复制失败: ${err.message}`, 'error');
             }
         }
         
@@ -2184,11 +2478,16 @@
                 addedItemsWithSize = [];
                 itemOrder = [];
                 
-                    document.getElementById('flavorInput').value = '';
-                    document.getElementById('flavorResults').value = '';
-                    updateFlavorDisplay();
-                    localStorage.removeItem('flavorStats');
-                    showAlert('✅ 所有数据已清空', 'success');
+                // 清空所有输入栏和结果显示
+                document.getElementById('smallFlavorInput').value = '';
+                document.getElementById('mediumFlavorInput').value = '';
+                document.getElementById('largeFlavorInput').value = '';
+                document.getElementById('smallFlavorResults').value = '';
+                document.getElementById('mediumFlavorResults').value = '';
+                document.getElementById('largeFlavorResults').value = '';
+                updateFlavorDisplay();
+                localStorage.removeItem('flavorStats');
+                showAlert('✅ 所有数据已清空', 'success');
             } catch (error) {
                 console.error('清空数据失败:', error);
                 showAlert(`❌ 清空数据失败: ${error.message}`, 'error');
@@ -2531,14 +2830,20 @@
             const pasteBtn = document.getElementById('pasteBtn');
             const addBtn = document.getElementById('addBtn');
             const copyBtn = document.getElementById('copyBtn');
-            const copyResultsBtn = document.getElementById('copyResultsBtn');
+            const copyAllResultsBtn = document.getElementById('copyAllResultsBtn');
+            const copySmallResultsBtn = document.getElementById('copySmallResultsBtn');
+            const copyMediumResultsBtn = document.getElementById('copyMediumResultsBtn');
+            const copyLargeResultsBtn = document.getElementById('copyLargeResultsBtn');
             const clearBtn = document.getElementById('clearBtn');
             const exportBtn = document.getElementById('exportBtn');
             
             if (pasteBtn) pasteBtn.addEventListener('click', pasteFromClipboard);
             if (addBtn) addBtn.addEventListener('click', processFlavors);
             if (copyBtn) copyBtn.addEventListener('click', copyFlavorStats);
-            if (copyResultsBtn) copyResultsBtn.addEventListener('click', copyFlavorResults);
+            if (copyAllResultsBtn) copyAllResultsBtn.addEventListener('click', copyAllFlavorResults);
+            if (copySmallResultsBtn) copySmallResultsBtn.addEventListener('click', copySmallFlavorResults);
+            if (copyMediumResultsBtn) copyMediumResultsBtn.addEventListener('click', copyMediumFlavorResults);
+            if (copyLargeResultsBtn) copyLargeResultsBtn.addEventListener('click', copyLargeFlavorResults);
             if (clearBtn) clearBtn.addEventListener('click', clearFlavorData);
             if (exportBtn) exportBtn.addEventListener('click', exportFlavorData);
             
