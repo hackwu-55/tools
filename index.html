@@ -1388,14 +1388,24 @@
                         .map(item => item.trim())
                         .filter(item => item !== '');
                     
-                    // 如果分割后只有一个项目，且包含空格，尝试按空格分割
-                    if (items.length === 1 && items[0].includes(' ')) {
+                    // 如果分割后只有一个项目，检查是否需要特殊处理
+                    if (items.length === 1) {
                         const singleItem = items[0];
-                        // 检查是否包含 × 符号，如果包含则不按空格分割
-                        if (!singleItem.includes('×') && !singleItem.includes('x')) {
-                            items = singleItem.split(/\s+/)
+                        
+                        // 如果包含 × 符号但没有其他分隔符，按 × 符号分割
+                        if (singleItem.includes('×') && !singleItem.includes(',') && !singleItem.includes('，') && !singleItem.includes('、')) {
+                            items = singleItem.split(/(?<=×\d+)(?=[^×\d])/)
                                 .map(item => item.trim())
                                 .filter(item => item !== '');
+                        }
+                        // 如果包含空格，尝试按空格分割
+                        else if (singleItem.includes(' ')) {
+                            // 检查是否包含 × 符号，如果包含则不按空格分割
+                            if (!singleItem.includes('×') && !singleItem.includes('x')) {
+                                items = singleItem.split(/\s+/)
+                                    .map(item => item.trim())
+                                    .filter(item => item !== '');
+                            }
                         }
                     }
                 }
@@ -1426,8 +1436,8 @@
         
         // 检查是否是无分隔符格式
         function isNoSeparatorFormat(line) {
-            // 如果包含明确的分隔符（逗号、顿号、空格等），则不是无分隔符格式
-            if (/[,，、\s]/.test(line)) {
+            // 如果包含明确的分隔符（逗号、顿号、空格、×符号等），则不是无分隔符格式
+            if (/[,，、\s×x*]/.test(line)) {
                 return false;
             }
             
