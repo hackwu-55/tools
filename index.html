@@ -2054,21 +2054,24 @@
                         flavorsWithQuantity.sort((a, b) => b.quantity - a.quantity);
                         
                         flavorsWithQuantity.forEach(item => {
-                            let displayFlavor = item.flavor;
                             if (detailedStats[category][item.flavor]) {
                                 const flavorStats = detailedStats[category][item.flavor] || { sizes: { small: 0, medium: 0, large: 0 } };
                                 const sizeStats = flavorStats.sizes;
-                                const sizeParts = [];
-                                if (sizeStats.small > 0) sizeParts.push(formatFlavorWithSize(item.flavor, 'small'));
-                                if (sizeStats.medium > 0) sizeParts.push(formatFlavorWithSize(item.flavor, 'medium'));
-                                if (sizeStats.large > 0) sizeParts.push(formatFlavorWithSize(item.flavor, 'large'));
                                 
-                                if (sizeParts.length > 0) {
-                                    displayFlavor = sizeParts.join('、');
+                                // 分行显示不同规格
+                                if (sizeStats.small > 0) {
+                                    copyParts.push(`${formatFlavorWithSize(item.flavor, 'small')}\t${sizeStats.small}\n`);
                                 }
+                                if (sizeStats.medium > 0) {
+                                    copyParts.push(`${formatFlavorWithSize(item.flavor, 'medium')}\t${sizeStats.medium}\n`);
+                                }
+                                if (sizeStats.large > 0) {
+                                    copyParts.push(`${formatFlavorWithSize(item.flavor, 'large')}\t${sizeStats.large}\n`);
+                                }
+                            } else {
+                                // 如果没有详细统计，显示总量
+                                copyParts.push(`${item.flavor}\t${item.quantity}\n`);
                             }
-                            
-                            copyParts.push(`${displayFlavor}\t${item.quantity}\n`);
                         });
                         
                         copyParts.push(`小计\t${categoryTotal}\n\n`);
@@ -2085,21 +2088,24 @@
                         .sort((a, b) => b.quantity - a.quantity);
                     
                     unclassifiedFlavors.forEach(item => {
-                        let displayFlavor = item.flavor;
                         if (detailedStats.unclassified[item.flavor]) {
                             const flavorStats = detailedStats.unclassified[item.flavor] || { sizes: { small: 0, medium: 0, large: 0 } };
                             const sizeStats = flavorStats.sizes;
-                            const sizeParts = [];
-                            if (sizeStats.small > 0) sizeParts.push(formatFlavorWithSize(item.flavor, 'small'));
-                            if (sizeStats.medium > 0) sizeParts.push(formatFlavorWithSize(item.flavor, 'medium'));
-                            if (sizeStats.large > 0) sizeParts.push(formatFlavorWithSize(item.flavor, 'large'));
                             
-                            if (sizeParts.length > 0) {
-                                displayFlavor = sizeParts.join('、');
+                            // 分行显示不同规格
+                            if (sizeStats.small > 0) {
+                                copyParts.push(`${formatFlavorWithSize(item.flavor, 'small')}\t${sizeStats.small}\n`);
                             }
+                            if (sizeStats.medium > 0) {
+                                copyParts.push(`${formatFlavorWithSize(item.flavor, 'medium')}\t${sizeStats.medium}\n`);
+                            }
+                            if (sizeStats.large > 0) {
+                                copyParts.push(`${formatFlavorWithSize(item.flavor, 'large')}\t${sizeStats.large}\n`);
+                            }
+                        } else {
+                            // 如果没有详细统计，显示总量
+                            copyParts.push(`${item.flavor}\t${item.quantity}\n`);
                         }
-                        
-                        copyParts.push(`${displayFlavor}\t${item.quantity}\n`);
                     });
                     
                     copyParts.push(`小计\t${unclassifiedTotal}\n\n`);
