@@ -1052,9 +1052,12 @@
             
             // 经典系列牛奶别名
             "AD钙": "AD钙奶",
+            "Ad钙": "AD钙奶",
             "ad钙": "AD钙奶",
             "ad钙奶": "AD钙奶",
             "AD钙奶": "AD钙奶",
+            "AD钙牛奶": "AD钙奶",
+            "ad钙牛奶": "AD钙奶",
             "黑谷物": "黑牛奶",
             "QQ蜂蜜": "QQ奶",
             "qq蜂蜜": "QQ奶",
@@ -1120,6 +1123,7 @@
             "玉米酸奶": "玉米",
             "胡萝卜牛奶": "胡萝卜",
             "橙子": "鲜橙派",
+            "橘子": "鲜橙派",
             "香橙": "鲜橙派",
             "黑谷物牛奶": "黑牛奶",
             "小": "",
@@ -1427,6 +1431,25 @@
                         if (!itemOrder.includes(orderKey)) {
                             itemOrder.push(orderKey);
                         }
+                    } else {
+                        // 如果解析失败，尝试作为无数量标识的格式处理
+                        const fallbackResult = parseFlavorItem(item + '1', size);
+                        if (fallbackResult) {
+                            fallbackResult.lineIndex = lineIndex;
+                            parsedItems.push(fallbackResult);
+                            addedItemsWithSize.push({
+                                originalItem: item,
+                                normalizedFlavor: fallbackResult.flavor,
+                                size: fallbackResult.size,
+                                quantity: 1, // 默认为1
+                                lineIndex: lineIndex
+                            });
+                            
+                            const orderKey = `${fallbackResult.flavor}_${fallbackResult.size}_${lineIndex}`;
+                            if (!itemOrder.includes(orderKey)) {
+                                itemOrder.push(orderKey);
+                            }
+                        }
                     }
                 });
             });
@@ -1589,6 +1612,7 @@
                 quantity = parseInt(match[1], 10);
                 flavorPart = match[2].trim();
             } else {
+                // 无数量标识的格式，默认为1
                 flavorPart = processedItem.trim();
                 quantity = 1;
             }
@@ -1648,6 +1672,19 @@
             
             if (flavorPart.includes('有机抹茶')) {
                 return { flavor: '有机抹茶', quantity, isSpecial: false };
+            }
+            
+            // 处理复合口味名称（如"天然酸奶"、"红豆酸奶"等）
+            if (flavorPart.includes('天然') && flavorPart.includes('酸奶')) {
+                return { flavor: '酸奶', quantity, isSpecial: false };
+            }
+            
+            if (flavorPart.includes('红豆') && flavorPart.includes('酸奶')) {
+                return { flavor: '红酸', quantity, isSpecial: false };
+            }
+            
+            if (flavorPart.includes('AD钙') || flavorPart.includes('Ad钙') || flavorPart.includes('ad钙')) {
+                return { flavor: 'AD钙奶', quantity, isSpecial: false };
             }
             
             // 查找最佳匹配
@@ -3141,3 +3178,4 @@
     </script>
 </body>
 </html>
+
