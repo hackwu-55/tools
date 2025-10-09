@@ -1039,7 +1039,7 @@
                     </div>
                 
                 <!-- 总计显示区域 - 突出显示 -->
-                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 1.5rem; border: none; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);">
+                <div id="statsTotalSection" class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 1.5rem; border: none; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);">
                     <div style="text-align: center; padding: 1.5rem;">
                         <h2 style="margin: 0 0 0.5rem 0; font-size: 1.8rem; font-weight: 700; color: white;">📊 统计总计</h2>
                         <div style="font-size: 3rem; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.3);" id="grandTotal">0</div>
@@ -1635,6 +1635,17 @@
                     
                     showAlert(`✅ 成功添加 ${processed} 个口味项目，当前总数: ${grandTotal}`, 'success');
                     saveFlavorData();
+                    
+                    // 自动跳转到统计总计栏位置
+                    setTimeout(() => {
+                        const statsSection = getCachedElement('#statsTotalSection');
+                        if (statsSection) {
+                            statsSection.scrollIntoView({ 
+                                behavior: 'smooth', 
+                                block: 'center' 
+                            });
+                        }
+                    }, 500);
                 } else {
                     showAlert('⚠️ 未识别到有效的口味信息，请检查输入格式', 'warning');
                 }
