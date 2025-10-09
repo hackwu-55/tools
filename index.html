@@ -1282,6 +1282,7 @@
             "黑谷物": "黑牛奶",
             "QQ蜂蜜": "QQ奶",
             "qq蜂蜜": "QQ奶",
+            "QQ蜂蜜": "QQ奶",
             "蜂蜜": "QQ奶",
             "蜂蜜1": "QQ奶",
             "浓": "特浓",
@@ -1302,6 +1303,8 @@
             "青竹": "青酸",
             "踏雪寻梅酸奶": "踏酸",
             "踏雪寻梅": "踏酸",
+            "踏雪寻莓": "踏酸",
+            "踏雪寻莓酸奶": "踏酸",
             "鲜享原酸奶": "鲜酸",
             "樱花白桃酸奶": "樱酸",
             "樱花白桃": "樱酸",
@@ -1340,6 +1343,8 @@
             "盒": "",
             "瓶": "",
             "杯": "",
+            "个": "",
+            "支": "",
             "蜂蜜牛奶": "QQ奶",
             "玉米酸奶": "玉米",
             "胡萝卜牛奶": "胡萝卜",
@@ -1360,10 +1365,10 @@
             starFormat: /(.+?)\*(\d+)/,
             directNumber: /(.+?)(\d+)$/,
             spaceSeparated: /(.+?)\s+(\d+)$/,
-            splitItems: /[,，\t、]+/,
+            splitItems: /[,，\t、\s]+/,
             splitLines: /\n/,
             sizeIdentifier: /(小|中|大)/,
-            quantityWords: /(盒|瓶|杯|个)/g,
+            quantityWords: /(盒|瓶|杯|个|支)/g,
             symbolCleaner: /[×x*]/g,
             sizePattern: /(小|中|大)/,
             // 无分隔符格式的正则表达式
@@ -1884,10 +1889,10 @@
             } else if ((match = REGEX_PATTERNS.xFormat.exec(processedItem))) {
                 flavorPart = match[1].trim();
                 quantity = parseInt(match[2], 10);
-            } else if ((match = REGEX_PATTERNS.spaceSeparated.exec(processedItem))) {
+            } else if ((match = REGEX_PATTERNS.directNumber.exec(processedItem))) {
                 flavorPart = match[1].trim();
                 quantity = parseInt(match[2], 10);
-            } else if ((match = REGEX_PATTERNS.directNumber.exec(processedItem))) {
+            } else if ((match = REGEX_PATTERNS.spaceSeparated.exec(processedItem))) {
                 flavorPart = match[1].trim();
                 quantity = parseInt(match[2], 10);
             } else if ((match = REGEX_PATTERNS.numberFirst.exec(processedItem))) {
@@ -1920,6 +1925,11 @@
         function processFlavorPart(flavorPart, quantity) {
             // 清理口味名称，去除可能的特殊符号
             flavorPart = flavorPart.trim().replace(REGEX_PATTERNS.symbolCleaner, '').trim();
+            
+            // 如果口味名称为空或只包含数字，返回null
+            if (!flavorPart || /^\d+$/.test(flavorPart)) {
+                return null;
+            }
             
             // 先检查是否有直接匹配的别名
             if (FLAVOR_ALIASES[flavorPart]) {
