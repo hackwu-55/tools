@@ -1333,8 +1333,15 @@
             // 特殊口味别名
             "樱酸": "樱酸",
             "樱小酸": "樱酸",
+            "踏小酸": "踏酸",
+            "青小酸": "青酸",
+            "小鲜酸": "鲜酸",
             "早餐牛奶": "阳光",
             "小早餐牛奶": "阳光",
+            "小阳光": "阳光",
+            "小特浓": "特浓",
+            "小红牛奶": "红牛奶",
+            "小胡萝卜": "胡萝卜",
             "QQ奶": "QQ奶",
             "小QQ奶": "QQ奶",
             "小 QQ 奶": "QQ奶",
@@ -1365,7 +1372,7 @@
             starFormat: /(.+?)\*(\d+)/,
             directNumber: /(.+?)(\d+)$/,
             spaceSeparated: /(.+?)\s+(\d+)$/,
-            splitItems: /[,，\t、\s]+/,
+            splitItems: /[,，\t、]+/,
             splitLines: /\n/,
             sizeIdentifier: /(小|中|大)/,
             quantityWords: /(盒|瓶|杯|个|支)/g,
@@ -1736,6 +1743,9 @@
                             if (!itemOrder.includes(orderKey)) {
                                 itemOrder.push(orderKey);
                             }
+                        } else {
+                            // 调试：记录无法解析的项目
+                            console.warn(`无法解析项目: "${item}" (规格: ${size})`);
                         }
                     }
                 });
@@ -1923,8 +1933,8 @@
         
         // 处理口味部分
         function processFlavorPart(flavorPart, quantity) {
-            // 清理口味名称，去除可能的特殊符号
-            flavorPart = flavorPart.trim().replace(REGEX_PATTERNS.symbolCleaner, '').trim();
+            // 清理口味名称，去除可能的特殊符号（但保留用于解析的符号）
+            flavorPart = flavorPart.trim();
             
             // 如果口味名称为空或只包含数字，返回null
             if (!flavorPart || /^\d+$/.test(flavorPart)) {
@@ -1954,6 +1964,8 @@
                         // 如果成功识别为已知口味，直接返回结果
                         return result;
                     }
+                    // 如果递归处理成功但结果不是已知口味，也返回结果
+                    return result;
                 }
             }
             
@@ -2069,14 +2081,32 @@
             
             // 特殊处理：处理包含规格的口味名称
             // 如"樱小酸" -> "樱酸", "有机小抹茶" -> "有机抹茶"
-            if (flavorName.includes('小')) {
-                return flavorName.replace('小', '').trim();
+            // 使用更精确的匹配，避免误删其他包含"小"字的口味
+            if (flavorName.includes('小') && !flavorName.startsWith('小')) {
+                // 检查是否是已知的特殊格式
+                const specialFormats = ['樱小酸', '踏小酸', '青小酸', '有机小抹茶', '小鲜酸'];
+                for (const format of specialFormats) {
+                    if (flavorName === format) {
+                        return flavorName.replace('小', '').trim();
+                    }
+                }
+                // 对于其他包含"小"的格式，只在特定位置移除
+                const match = flavorName.match(/^(.+?)小(.+)$/);
+                if (match) {
+                    return (match[1] + match[2]).trim();
+                }
             }
-            if (flavorName.includes('中')) {
-                return flavorName.replace('中', '').trim();
+            if (flavorName.includes('中') && !flavorName.startsWith('中')) {
+                const match = flavorName.match(/^(.+?)中(.+)$/);
+                if (match) {
+                    return (match[1] + match[2]).trim();
+                }
             }
-            if (flavorName.includes('大')) {
-                return flavorName.replace('大', '').trim();
+            if (flavorName.includes('大') && !flavorName.startsWith('大')) {
+                const match = flavorName.match(/^(.+?)大(.+)$/);
+                if (match) {
+                    return (match[1] + match[2]).trim();
+                }
             }
             
             return flavorName;
