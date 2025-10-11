@@ -231,25 +231,12 @@
         }
         
         /* 两栏布局样式 */
+        /* 输入列布局统一优化 */
         .input-columns {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
             margin-bottom: 20px;
-        }
-        
-        .input-column {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .input-column .input-group {
-            margin-bottom: 0;
-        }
-        
-        .input-column textarea {
-            height: 120px;
-            resize: vertical;
         }
         
         .size-input-columns {
@@ -259,16 +246,16 @@
             margin-bottom: 1.5rem;
         }
         
-        .size-input-column {
+        .input-column, .size-input-column {
             display: flex;
             flex-direction: column;
         }
         
-        .size-input-column .input-group {
+        .input-column .input-group, .size-input-column .input-group {
             margin-bottom: 0;
         }
         
-        .size-input-column textarea {
+        .input-column textarea, .size-input-column textarea {
             height: 120px;
             resize: vertical;
         }
@@ -356,21 +343,19 @@
             white-space: nowrap;
         }
         
+        /* 按钮样式统一优化 */
         .btn-primary { background-color: var(--primary-color); color: white; }
         .btn-primary:hover { background-color: #2563eb; }
-        
         .btn-success { background-color: var(--success-color); color: white; }
         .btn-success:hover { background-color: #059669; }
-        
         .btn-warning { background-color: var(--warning-color); color: white; }
         .btn-warning:hover { background-color: #d97706; }
-        
         .btn-info { background-color: var(--info-color); color: white; }
         .btn-info:hover { background-color: #4f46e5; }
-        
         .btn-secondary { background-color: #e5e7eb; color: #4b5563; }
         .btn-secondary:hover { background-color: #d1d5db; }
 
+        /* 网格布局统一优化 */
         .stats-grid, .categories-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -379,19 +364,13 @@
         }
 
         @media (min-width: 768px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .categories-grid {
+            .stats-grid, .categories-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
         @media (min-width: 1024px) {
-            .stats-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-            .categories-grid {
+            .stats-grid, .categories-grid {
                 grid-template-columns: repeat(4, 1fr);
             }
         }
@@ -421,6 +400,30 @@
         [data-theme="dark"] .fresh-milk-header { color: #f472b6; border-color: rgba(244, 114, 182, 0.3); }
         [data-theme="dark"] .total-header { color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
         [data-theme="dark"] .unclassified-header { color: #9ca3af; border-color: rgba(156, 163, 175, 0.3); }
+        
+        /* 未识别口味区域样式 */
+        .unclassified-card {
+            border-left: 5px solid #f59e0b;
+            background: #fffbeb;
+        }
+        
+        .unclassified-header {
+            background: #fef3c7;
+            border-radius: 8px 8px 0 0;
+            margin: -1.2rem -1.2rem 1rem -1.2rem;
+            padding: 1rem 1.2rem;
+        }
+        
+        /* 夜间模式下的未识别口味区域样式 */
+        [data-theme="dark"] .unclassified-card {
+            border-left: 5px solid #fbbf24;
+            background: #451a03;
+        }
+        
+        [data-theme="dark"] .unclassified-header {
+            background: #78350f;
+            color: #fbbf24;
+        }
         
         .flavor-list {
             max-height: 400px;
@@ -646,6 +649,57 @@
             border-radius: 50%;
             border-top-color: white;
             animation: spin 1s ease-in-out infinite;
+        }
+
+        /* Toast提示样式 */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-message {
+            background: white;
+            border-radius: 8px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 200px;
+            max-width: 300px;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .toast-success { border-left-color: #10b981; }
+        .toast-warning { border-left-color: #f59e0b; }
+        .toast-error { border-left-color: #ef4444; }
+
+        .toast-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+            flex: 1;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        /* 深色主题下的Toast */
+        [data-theme="dark"] .toast-message {
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] .toast-content {
+            color: var(--text-color);
         }
 
         
@@ -1048,8 +1102,8 @@
                 </div>
                 
                 <!-- 未识别的口味 - 重要提醒 -->
-                <div class="stat-card" style="border-left: 5px solid #f59e0b; background: #fffbeb; margin-bottom: 1.5rem;">
-                    <div class="category-header unclassified-header" style="background: #fef3c7; border-radius: 8px 8px 0 0; margin: -1.2rem -1.2rem 1rem -1.2rem; padding: 1rem 1.2rem;">
+                <div class="stat-card unclassified-card" style="margin-bottom: 1.5rem;">
+                    <div class="category-header unclassified-header">
                         <span style="font-size: 1.2rem; font-weight: 600;">⚠️ 未识别的口味</span>
                         <span id="unclassifiedTotal" style="font-size: 1.5rem; font-weight: 700;">0</span>
                     </div>
@@ -1170,6 +1224,8 @@
                                     <li>张三 13800138000 北京市朝阳区建国路88号</li>
                                     <li>李四，13900139000，上海市浦东新区</li>
                                     <li>王五-13700137000-广东省深圳市</li>
+                                    <li>陈吕稆[7664] 15784634571[虚] 浙江省宁波市鄞州区福明街道星海南路55号秀东尚座B幢</li>
+                                    <li>陈吕稆[7664] 15784634571[虚]<br>浙江省宁波市鄞州区福明街道星海南路55号秀东尚座B幢</li>
                                 </ul>
                             </div>
                             
@@ -1265,11 +1321,16 @@
             "鲜橙": "鲜橙派",
             "抹茶酸奶": "抹茶",
             "菠萝酸奶": "菠萝",
+            "菠萝": "菠萝",
             "芦荟酸奶": "芦荟",
+            "芦荟": "芦荟",
             "鲜橙酸奶": "鲜橙派",
             "草莓酸奶": "草莓",
+            "草莓": "草莓",
             "黄桃酸奶": "黄桃",
+            "黄桃": "黄桃",
             "玉米酸奶": "玉米",
+            "玉米": "玉米",
             
             // 经典系列牛奶别名
             "AD钙": "AD钙奶",
@@ -1346,12 +1407,12 @@
             "小QQ奶": "QQ奶",
             "小 QQ 奶": "QQ奶",
             
-            // 通用别名
-            "盒": "",
-            "瓶": "",
-            "杯": "",
-            "个": "",
-            "支": "",
+            // 通用别名 - 移除会导致空口味名称的映射
+            // "盒": "", // 移除这个映射，避免"中盒"被解析为空字符串
+            // "瓶": "",
+            // "杯": "",
+            // "个": "",
+            // "支": "",
             "蜂蜜牛奶": "QQ奶",
             "玉米酸奶": "玉米",
             "胡萝卜牛奶": "胡萝卜",
@@ -1359,9 +1420,10 @@
             "橘子": "鲜橙派",
             "香橙": "鲜橙派",
             "黑谷物牛奶": "黑牛奶",
-            "小": "",
-            "中": "",
-            "大": ""
+            // 移除会导致空口味名称的映射
+            // "小": "", // 移除这个映射
+            // "中": "", // 移除这个映射  
+            // "大": ""  // 移除这个映射
         };
         
         // 正则表达式模式
@@ -1398,6 +1460,35 @@
                 cachedElements[selector] = document.querySelector(selector);
             }
             return cachedElements[selector];
+        }
+        
+        // 统一的提示信息显示函数
+        function showAlert(message, type = 'info', duration = 3000) {
+            let container = getCachedElement('#toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'toast-container';
+                container.id = 'toastContainer';
+                document.body.appendChild(container);
+                cachedElements['#toastContainer'] = container;
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `toast-message toast-${type}`;
+            
+            const iconMap = { success: 'check', warning: 'exclamation', error: 'error' };
+            const icon = iconMap[type] || 'info';
+            
+            let content = `<span class="toast-icon fa fa-${icon}"></span><span class="toast-content">${message}</span>`;
+            toast.innerHTML = content;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => container.contains(toast) && container.removeChild(toast), 300);
+            }, duration);
+            
+            return toast;
         }
         
         // 防抖函数
@@ -1494,37 +1585,7 @@
             }
         }
         
-        // 显示提示信息 - 使用右下角Toast提示
-        function showAlert(message, type = 'info', code = null, duration = 3000) {
-            let container = getCachedElement('#toastContainer');
-            if (!container) {
-                container = document.createElement('div');
-                container.className = 'toast-container';
-                container.id = 'toastContainer';
-                document.body.appendChild(container);
-                cachedElements['#toastContainer'] = container;
-            }
-            
-            const toast = document.createElement('div');
-            toast.className = `toast-message toast-${type}`;
-            
-            const iconMap = { success: 'check', warning: 'exclamation', error: 'error' };
-            const icon = iconMap[type] || 'info';
-            
-            let content = `<span class="toast-icon fa fa-${icon}"></span><span class="toast-content">${message}`;
-            if (code) content += `<span class="toast-code">${code}</span>`;
-            content += `</span>`;
-            
-            toast.innerHTML = content;
-            container.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => container.contains(toast) && container.removeChild(toast), 300);
-            }, duration);
-            
-            return toast;
-        }
+        // 统一的提示信息显示函数（已优化，移除重复定义）
         
         // 口味统计工具函数
         async function pasteFromClipboard() {
@@ -1671,18 +1732,33 @@
         function processSizeInput(input, size) {
             const lines = input.split('\n');
             const parsedItems = [];
+            const processedItems = new Set(); // 用于去重
             
             lines.forEach((line, lineIndex) => {
                 if (line.trim() === '') return;
                 
+                // 检查行末是否有规格标识符（如"中盒"、"小盒"、"大盒"）
+                let actualSize = size;
+                let processedLine = line.trim();
+                
+                // 检查行末的规格标识符
+                const sizeMatch = processedLine.match(/(.+?)\s+(小盒|中盒|大盒)$/);
+                if (sizeMatch) {
+                    processedLine = sizeMatch[1].trim();
+                    const sizeIdentifier = sizeMatch[2];
+                    if (sizeIdentifier === '小盒') actualSize = 'small';
+                    else if (sizeIdentifier === '中盒') actualSize = 'medium';
+                    else if (sizeIdentifier === '大盒') actualSize = 'large';
+                }
+                
                 let items;
                 
                 // 检查是否是无分隔符格式（如"芦荟2鲜橙2草莓1黄桃1"）
-                if (isNoSeparatorFormat(line)) {
-                    items = parseNoSeparatorFormat(line);
+                if (isNoSeparatorFormat(processedLine)) {
+                    items = parseNoSeparatorFormat(processedLine);
                 } else {
                     // 先尝试按逗号、顿号等分割
-                    items = line.split(REGEX_PATTERNS.splitItems)
+                    items = processedLine.split(REGEX_PATTERNS.splitItems)
                         .map(item => item.trim())
                         .filter(item => item !== '');
                     
@@ -1696,9 +1772,15 @@
                                 .map(item => item.trim())
                                 .filter(item => item !== '');
                         }
+                        // 如果包含 x 符号但没有其他分隔符，按 x 符号分割
+                        else if (singleItem.includes('x') && !singleItem.includes(',') && !singleItem.includes('，') && !singleItem.includes('、')) {
+                            items = singleItem.split(/(?<=x\d+)(?=[^x\d])/)
+                                .map(item => item.trim())
+                                .filter(item => item !== '');
+                        }
                         // 如果包含空格，尝试按空格分割
                         else if (singleItem.includes(' ')) {
-                            // 检查是否包含 × 符号，如果包含则不按空格分割
+                            // 检查是否包含 × 符号或 x 符号，如果包含则不按空格分割
                             if (!singleItem.includes('×') && !singleItem.includes('x')) {
                                 items = singleItem.split(/\s+/)
                                     .map(item => item.trim())
@@ -1706,11 +1788,80 @@
                             }
                         }
                     }
+                    
+                    // 特殊处理：如果某个项目包含多个 × 符号或 x 符号，需要进一步分割
+                    const newItems = [];
+                    items.forEach(item => {
+                        // 检查是否包含多个 × 符号
+                        const timesCount = (item.match(/×/g) || []).length;
+                        const xCount = (item.match(/x/g) || []).length;
+                        
+                        if (timesCount > 1) {
+                            // 按 × 符号分割，但保留 × 符号
+                            const parts = item.split(/(?<=×\d+)\s+(?=[^×\d])/);
+                            newItems.push(...parts);
+                        } else if (xCount > 1) {
+                            // 按 x 符号分割，但保留 x 符号
+                            const parts = item.split(/(?<=x\d+)\s+(?=[^x\d])/);
+                            newItems.push(...parts);
+                        } else {
+                            newItems.push(item);
+                        }
+                    });
+                    items = newItems;
+                    
+                    // 检查分割后的项目，如果某个项目包含空格且不包含数量标识，尝试进一步分割
+                    const finalItems = [];
+                    items.forEach(item => {
+                        // 特殊处理：如果项目包含多个口味名称（如"抹茶 芦荟 小黄桃 ×1"），需要进一步分割
+                        if (item.includes(' ') && item.includes('×')) {
+                            // 检查是否包含多个口味名称
+                            const parts = item.split(/\s+/);
+                            const timesIndex = parts.findIndex(part => part.includes('×'));
+                            
+                            if (timesIndex > 0) {
+                                // 提取数量
+                                const quantityMatch = parts[timesIndex].match(/×(\d+)/);
+                                const quantity = quantityMatch ? quantityMatch[1] : '1';
+                                
+                                // 分割口味名称
+                                const flavorParts = parts.slice(0, timesIndex);
+                                flavorParts.forEach(flavor => {
+                                    if (flavor.trim()) {
+                                        finalItems.push(`${flavor.trim()} ×${quantity}`);
+                                    }
+                                });
+                            } else {
+                                finalItems.push(item);
+                            }
+                        } else if (item.includes(' ') && !item.includes('×') && !item.includes('*') && !item.includes('x') && !/\d/.test(item)) {
+                            // 如果项目包含空格且没有数量标识，按空格分割
+                            const subItems = item.split(/\s+/)
+                                .map(subItem => subItem.trim())
+                                .filter(subItem => subItem !== '');
+                            finalItems.push(...subItems);
+                        } else {
+                            finalItems.push(item);
+                        }
+                    });
+                    items = finalItems;
                 }
                 
                 items.forEach(item => {
-                    const result = parseFlavorItem(item, size);
+                    // 创建唯一标识符用于去重
+                    const uniqueKey = `${item}_${actualSize}_${lineIndex}`;
+                    if (processedItems.has(uniqueKey)) {
+                        return;
+                    }
+                    processedItems.add(uniqueKey);
+                    
+                    const result = parseFlavorItem(item, actualSize);
                     if (result) {
+                        // 检查结果是否有效（口味名称不为空）
+                        if (!result.flavor || result.flavor.trim() === '') {
+                            return;
+                        }
+                        
                         result.lineIndex = lineIndex;
                         parsedItems.push(result);
                         addedItemsWithSize.push({
@@ -1727,8 +1878,13 @@
                         }
                     } else {
                         // 如果解析失败，尝试作为无数量标识的格式处理
-                        const fallbackResult = parseFlavorItem(item + '1', size);
+                        const fallbackResult = parseFlavorItem(item + '1', actualSize);
                         if (fallbackResult) {
+                            // 检查fallback结果是否有效
+                            if (!fallbackResult.flavor || fallbackResult.flavor.trim() === '') {
+                                return;
+                            }
+                            
                             fallbackResult.lineIndex = lineIndex;
                             parsedItems.push(fallbackResult);
                             addedItemsWithSize.push({
@@ -1743,9 +1899,6 @@
                             if (!itemOrder.includes(orderKey)) {
                                 itemOrder.push(orderKey);
                             }
-                        } else {
-                            // 调试：记录无法解析的项目
-                            console.warn(`无法解析项目: "${item}" (规格: ${size})`);
                         }
                     }
                 });
@@ -1887,6 +2040,9 @@
         
         function parseFlavorItem(item, defaultSize) {
             let processedItem = item.replace(REGEX_PATTERNS.quantityWords, '').trim();
+            
+            // 清理末尾的引号
+            processedItem = processedItem.replace(/[""]+$/, '').trim();
             
             let match, flavorPart, quantity;
             
@@ -2172,7 +2328,7 @@
                 }
             });
             
-            items.forEach(item => {
+            items.forEach((item, index) => {
                 let isKnownFlavor = false;
                 for (const category in FLAVOR_CATEGORIES) {
                     if (FLAVOR_CATEGORIES[category].flavors.includes(item.flavor)) {
@@ -2287,6 +2443,110 @@
                             </div>
                         `;
                         total += quantity;
+                });
+                
+                container.innerHTML = html || '<div style="text-align: center; color: #6c757d;">暂无数据</div>';
+                const totalElement = getCachedElement(`#${category}Total`);
+                if (totalElement) totalElement.textContent = total;
+            });
+            
+            // 更新未分类
+            const unclassifiedContainer = getCachedElement('#unclassifiedFlavors');
+            const unclassified = flavorStats.unclassified;
+            const flavors = Object.keys(unclassified).sort();
+            
+            const filteredFlavors = flavors.filter(flavor => unclassified[flavor] > 0);
+            
+            if (filteredFlavors.length === 0) {
+                unclassifiedContainer.innerHTML = '<div style="text-align: center; color: #6c757d;">暂无未识别的口味</div>';
+            } else {
+            let unclassifiedHtml = '';
+            let unclassifiedTotal = 0;
+            
+                filteredFlavors.forEach(flavor => {
+                    const quantity = unclassified[flavor] || 0;
+                if (quantity > 0) {
+                        const specialNote = flavor === '红豆' ? 
+                            '<span style="font-size: 0.8rem; color: #dc2626; margin-left: 0.5rem;">(请明确为红牛奶或红酸)</span>' : '';
+                        const redBgClass = flavor === '红豆' ? 'red-bg' : '';
+                        
+                        const flavorStats = detailedStats.unclassified[flavor] || { sizes: { small: 0, medium: 0, large: 0 } };
+                        const sizeStats = flavorStats.sizes;
+                        
+                        let sizeInfo = '';
+                        if (sizeStats.small > 0 || sizeStats.medium > 0 || sizeStats.large > 0) {
+                            const sizeParts = [];
+                            if (sizeStats.small > 0) sizeParts.push(formatFlavorWithSize(flavor, 'small'));
+                            if (sizeStats.medium > 0) sizeParts.push(formatFlavorWithSize(flavor, 'medium'));
+                            if (sizeStats.large > 0) sizeParts.push(formatFlavorWithSize(flavor, 'large'));
+                            sizeInfo = `<span style="font-size: 0.8rem; color: #6b7280; margin-left: 0.5rem;">(${sizeParts.join(', ')})</span>`;
+                        }
+                        
+                    unclassifiedHtml += `
+                            <div class="flavor-item ${redBgClass}">
+                                <span>${flavor}${sizeInfo}${specialNote}</span>
+                                <div style="display: flex; align-items: center;">
+                                <span style="font-weight: bold; margin-right: 10px;">${quantity}</span>
+                                    <button onclick="removeFlavor('unclassified', '${flavor}')" class="remove-btn">×</button>
+                            </div>
+                        </div>
+                    `;
+                    unclassifiedTotal += quantity;
+                }
+                });
+            
+                if (unclassifiedContainer) unclassifiedContainer.innerHTML = unclassifiedHtml;
+            const unclassifiedTotalElement = getCachedElement('#unclassifiedTotal');
+            if (unclassifiedTotalElement) unclassifiedTotalElement.textContent = unclassifiedTotal;
+            }
+            
+            // 更新总计
+            const grandTotal = Object.values(flavorStats).reduce((sum, category) => {
+                return sum + Object.values(category).reduce((catSum, val) => catSum + val, 0);
+            }, 0);
+            const grandTotalElement = getCachedElement('#grandTotal');
+            if (grandTotalElement) grandTotalElement.textContent = grandTotal;
+            
+        }
+        
+        // 独立的更新显示函数
+        function updateFlavorDisplay() {
+            // 更新各分类显示
+            Object.keys(FLAVOR_CATEGORIES).forEach(category => {
+                const categoryData = FLAVOR_CATEGORIES[category];
+                const container = getCachedElement(`#${category}Flavors`);
+                const flavors = flavorStats[category];
+                let html = '';
+                let total = 0;
+                
+                categoryData.flavors.forEach(flavor => {
+                    const quantity = flavors[flavor] || 0;
+                    const highlightClass = quantity > 0 ? 'highlight' : '';
+                    const removeBtn = quantity > 0 ? 
+                        `<button onclick="removeFlavor('${category}', '${flavor}')" class="remove-btn">×</button>` : '';
+                    
+                    const flavorStats = detailedStats[category][flavor];
+                    const sizeStats = flavorStats ? flavorStats.sizes : {small: 0, medium: 0, large: 0};
+                    
+                    let sizeInfo = '';
+                    if (sizeStats.small > 0 || sizeStats.medium > 0 || sizeStats.large > 0) {
+                        const sizeParts = [];
+                        if (sizeStats.small > 0) sizeParts.push(formatFlavorWithSize(flavor, 'small'));
+                        if (sizeStats.medium > 0) sizeParts.push(formatFlavorWithSize(flavor, 'medium'));
+                        if (sizeStats.large > 0) sizeParts.push(formatFlavorWithSize(flavor, 'large'));
+                        sizeInfo = `<span style="font-size: 0.8rem; color: #6b7280; margin-left: 0.5rem;">(${sizeParts.join(', ')})</span>`;
+                    }
+                    
+                    html += `
+                    <div class="flavor-item ${highlightClass}">
+                        <span>${flavor}${sizeInfo}</span>
+                        <div style="display: flex; align-items: center;">
+                                <span style="font-weight: bold; margin-right: 10px;">${quantity}</span>
+                            ${removeBtn}
+                            </div>
+                        </div>
+                    `;
+                    total += quantity;
                 });
                 
                 container.innerHTML = html || '<div style="text-align: center; color: #6c757d;">暂无数据</div>';
@@ -2854,65 +3114,101 @@
             try {
                 showAlert('正在解析快递信息...', 'info', null, 2000);
                 
-                const lines = input.split('\n').filter(line => line.trim() !== '');
-                expressResults = [];
+            const lines = input.split('\n').filter(line => line.trim() !== '');
+            expressResults = [];
             
-            const phoneRegex = /(?:\+86\s?)?(1[3-9]\d{9})(?:[-－]?(\d{1,5}))?/;
+            // 增强的手机号正则表达式，支持方括号格式
+            const phoneRegex = /(?:\+86\s?)?(1[3-9]\d{9})(?:[-－]?(\d{1,5}))?(?:\[[^\]]+\])?/;
             
-            lines.forEach((line, index) => {
+            // 处理跨行格式：先合并相邻的行
+            const processedLines = [];
+            for (let i = 0; i < lines.length; i++) {
+                const currentLine = lines[i].trim();
+                
+                // 检查是否是姓名+手机号格式（没有地址）
+                const namePhoneMatch = currentLine.match(/^([^\[\s]+)\[(\d+)\]\s+(1[3-9]\d{9})(?:\[([^\]]+)\])?$/);
+                if (namePhoneMatch && i + 1 < lines.length) {
+                    // 如果下一行是地址，则合并
+                    const nextLine = lines[i + 1].trim();
+                    if (nextLine && !nextLine.match(phoneRegex)) {
+                        processedLines.push(currentLine + ' ' + nextLine);
+                        i++; // 跳过下一行
+                        continue;
+                    }
+                }
+                
+                processedLines.push(currentLine);
+            }
+            
+            processedLines.forEach((line, index) => {
                 let name = '', phone = '', address = '', status = '正常';
                 
-                const phoneMatch = line.match(phoneRegex);
-                if (phoneMatch) {
-                    phone = phoneMatch[2] ? `${phoneMatch[1]}-${phoneMatch[2]}` : phoneMatch[1];
-                    
-                    const parts = line.split(phoneMatch[0]);
-                    const leftPart = parts[0].trim().replace(/[,，、.。:：;；\-_]/g, ' ').trim();
-                    const rightPart = parts.slice(1).join(phoneMatch[0]).trim().replace(/^[,，、.。:：;；\s]+/, '');
-                    
-                    if (leftPart) {
-                        const nameMatch = leftPart.match(/^[\u4e00-\u9fa5]{2,4}/);
-                        name = nameMatch ? nameMatch[0] : leftPart;
-                        if (!nameMatch) status = '姓名可能不准确';
-                    }
-                    
-                    address = rightPart;
-                    
-                    if (!name && address) {
-                        const nameFromAddress = address.match(/^[\u4e00-\u9fa5]{2,4}[^省市区县镇乡村街道路巷号栋单元室楼]/);
-                        if (nameFromAddress) {
-                            name = nameFromAddress[0].replace(/[^[\u4e00-\u9fa5]]/g, '');
-                            address = address.slice(nameFromAddress[0].length).trim();
-                        } else {
-                            name = '未知';
-                            status = '未识别到姓名';
-                        }
+                // 首先尝试解析带方括号的格式：姓名[数字] 手机号[标识] 地址
+                const bracketFormatMatch = line.match(/^([^\[\s]+)\[(\d+)\]\s+(1[3-9]\d{9})(?:\[([^\]]+)\])?\s+(.+)$/);
+                if (bracketFormatMatch) {
+                    name = bracketFormatMatch[1];
+                    const phoneNumber = bracketFormatMatch[3];
+                    const phoneExtension = bracketFormatMatch[2];
+                    phone = `${phoneNumber}-${phoneExtension}`;
+                    address = bracketFormatMatch[5];
+                    const phoneNote = bracketFormatMatch[4];
+                    if (phoneNote) {
+                        status = `手机号标识: ${phoneNote}`;
                     }
                 } else {
-                    const separators = [',', '，', ';', '；', '、', ' ', '-'];
-                    let found = false;
-                    
-                    for (const sep of separators) {
-                        const parts = line.split(sep).map(p => p.trim()).filter(p => p);
-                        if (parts.length >= 2) {
-                            name = parts[0];
-                            const remaining = parts.slice(1).join(' ');
-                            const latePhoneMatch = remaining.match(phoneRegex);
-                            
-                            if (latePhoneMatch) {
-                                phone = latePhoneMatch[2] ? `${latePhoneMatch[1]}-${latePhoneMatch[2]}` : latePhoneMatch[1];
-                                address = remaining.replace(latePhoneMatch[0], '').trim();
-                                found = true;
-                                break;
+                    // 尝试标准格式解析
+                    const phoneMatch = line.match(phoneRegex);
+                    if (phoneMatch) {
+                        phone = phoneMatch[2] ? `${phoneMatch[1]}-${phoneMatch[2]}` : phoneMatch[1];
+                        
+                        const parts = line.split(phoneMatch[0]);
+                        const leftPart = parts[0].trim().replace(/[,，、.。:：;；\-_]/g, ' ').trim();
+                        const rightPart = parts.slice(1).join(phoneMatch[0]).trim().replace(/^[,，、.。:：;；\s]+/, '');
+                        
+                        if (leftPart) {
+                            const nameMatch = leftPart.match(/^[\u4e00-\u9fa5]{2,4}/);
+                            name = nameMatch ? nameMatch[0] : leftPart;
+                            if (!nameMatch) status = '姓名可能不准确';
+                        }
+                        
+                        address = rightPart;
+                        
+                        if (!name && address) {
+                            const nameFromAddress = address.match(/^[\u4e00-\u9fa5]{2,4}[^省市区县镇乡村街道路巷号栋单元室楼]/);
+                            if (nameFromAddress) {
+                                name = nameFromAddress[0].replace(/[^[\u4e00-\u9fa5]]/g, '');
+                                address = address.slice(nameFromAddress[0].length).trim();
+                            } else {
+                                name = '未知';
+                                status = '未识别到姓名';
                             }
                         }
-                    }
-                    
-                    if (!found) {
-                        address = line;
-                        phone = '未知';
-                        name = '未知';
-                        status = '未识别到手机号和姓名';
+                    } else {
+                        const separators = [',', '，', ';', '；', '、', ' ', '-'];
+                        let found = false;
+                        
+                        for (const sep of separators) {
+                            const parts = line.split(sep).map(p => p.trim()).filter(p => p);
+                            if (parts.length >= 2) {
+                                name = parts[0];
+                                const remaining = parts.slice(1).join(' ');
+                                const latePhoneMatch = remaining.match(phoneRegex);
+                                
+                                if (latePhoneMatch) {
+                                    phone = latePhoneMatch[2] ? `${latePhoneMatch[1]}-${latePhoneMatch[2]}` : latePhoneMatch[1];
+                                    address = remaining.replace(latePhoneMatch[0], '').trim();
+                                    found = true;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (!found) {
+                            address = line;
+                            phone = '未知';
+                            name = '未知';
+                            status = '未识别到手机号和姓名';
+                        }
                     }
                 }
                 
@@ -2948,16 +3244,29 @@
             
             expressResults.forEach(item => {
                 const row = document.createElement('tr');
+                const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+                
                 if (item.status !== '正常') {
-                    row.style.backgroundColor = '#fff3cd';
+                    if (isDarkMode) {
+                        row.style.backgroundColor = '#374151';
+                        row.style.color = '#f3f4f6';
+                    } else {
+                        row.style.backgroundColor = '#fff3cd';
+                    }
                 }
+                
+                const statusStyle = item.status !== '正常' 
+                    ? (isDarkMode 
+                        ? 'background: #4b5563; color: #fbbf24; border: 1px solid #6b7280;' 
+                        : 'background: #ffe082; color: #e65100;')
+                    : '';
                 
                 row.innerHTML = `
                     <td>${item.index}</td>
                     <td>${item.name}</td>
                     <td>${item.phone}</td>
                     <td>${item.address}</td>
-                    <td><span style="padding: 2px 6px; border-radius: 3px; font-size: 12px; ${item.status !== '正常' ? 'background: #ffe082; color: #e65100;' : ''}">${item.status}</span></td>
+                    <td><span style="padding: 2px 6px; border-radius: 3px; font-size: 12px; ${statusStyle}">${item.status}</span></td>
                 `;
                 tableBody.appendChild(row);
             });
@@ -3046,24 +3355,22 @@
             // 初始化夜间模式切换功能
             initThemeToggle();
             
-            // 绑定口味统计工具按钮事件
-            const pasteBtn = getCachedElement('#pasteBtn');
-            const addBtn = getCachedElement('#addBtn');
-            const copyBtn = getCachedElement('#copyBtn');
-            const copyAllResultsBtn = getCachedElement('#copyAllResultsBtn');
-            const copySmallResultsBtn = getCachedElement('#copySmallResultsBtn');
-            const copyMediumResultsBtn = getCachedElement('#copyMediumResultsBtn');
-            const copyLargeResultsBtn = getCachedElement('#copyLargeResultsBtn');
-            const clearBtn = getCachedElement('#clearBtn');
+            // 绑定口味统计工具按钮事件（优化版）
+            const buttonBindings = [
+                ['#pasteBtn', pasteFromClipboard],
+                ['#addBtn', processFlavors],
+                ['#copyBtn', copyFlavorStats],
+                ['#copyAllResultsBtn', copyAllFlavorResults],
+                ['#copySmallResultsBtn', copySmallFlavorResults],
+                ['#copyMediumResultsBtn', copyMediumFlavorResults],
+                ['#copyLargeResultsBtn', copyLargeFlavorResults],
+                ['#clearBtn', clearFlavorData]
+            ];
             
-            if (pasteBtn) pasteBtn.addEventListener('click', pasteFromClipboard);
-            if (addBtn) addBtn.addEventListener('click', processFlavors);
-            if (copyBtn) copyBtn.addEventListener('click', copyFlavorStats);
-            if (copyAllResultsBtn) copyAllResultsBtn.addEventListener('click', copyAllFlavorResults);
-            if (copySmallResultsBtn) copySmallResultsBtn.addEventListener('click', copySmallFlavorResults);
-            if (copyMediumResultsBtn) copyMediumResultsBtn.addEventListener('click', copyMediumFlavorResults);
-            if (copyLargeResultsBtn) copyLargeResultsBtn.addEventListener('click', copyLargeFlavorResults);
-            if (clearBtn) clearBtn.addEventListener('click', clearFlavorData);
+            buttonBindings.forEach(([selector, handler]) => {
+                const element = getCachedElement(selector);
+                if (element) element.addEventListener('click', handler);
+            });
             
             // 绑定快递信息输入框的键盘事件
             const expressInfoInput = getCachedElement('#expressInfo');
@@ -3084,19 +3391,20 @@
                 });
             }
             
-            // 绑定浮动按钮事件
-            const floatingPasteBtn = getCachedElement('#floatingPasteBtn');
-            const floatingAddBtn = getCachedElement('#floatingAddBtn');
-            const floatingCopyBtn = getCachedElement('#floatingCopyBtn');
-            const floatingCopyAllBtn = getCachedElement('#floatingCopyAllBtn');
-            const floatingClearBtn = getCachedElement('#floatingClearBtn');
+            // 绑定浮动按钮事件（优化版）
+            const floatingButtonBindings = [
+                ['#floatingPasteBtn', pasteFromClipboard],
+                ['#floatingAddBtn', processFlavors],
+                ['#floatingCopyBtn', copyFlavorStats],
+                ['#floatingClearBtn', clearFlavorData]
+            ];
             
-            if (floatingPasteBtn) floatingPasteBtn.addEventListener('click', pasteFromClipboard);
-            if (floatingAddBtn) floatingAddBtn.addEventListener('click', processFlavors);
-            if (floatingCopyBtn) floatingCopyBtn.addEventListener('click', copyFlavorStats);
-            if (floatingCopyAllBtn) floatingCopyAllBtn.addEventListener('click', copyAllFlavorResults);
-            if (floatingClearBtn) floatingClearBtn.addEventListener('click', clearFlavorData);
+            floatingButtonBindings.forEach(([selector, handler]) => {
+                const element = getCachedElement(selector);
+                if (element) element.addEventListener('click', handler);
+            });
         });
+        
         
         
     </script>
@@ -3117,9 +3425,6 @@
         </button>
         <button id="floatingCopyBtn" class="floating-btn info">
             <span class="fa fa-copy"></span>复制统计
-        </button>
-        <button id="floatingCopyAllBtn" class="floating-btn warning">
-            <span class="fa fa-copy"></span>复制口味
         </button>
         <button id="floatingClearBtn" class="floating-btn secondary">
             <span class="fa fa-trash"></span>清空
