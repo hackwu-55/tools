@@ -1285,7 +1285,7 @@
             },
             milk: {
                 name: "经典系列牛奶", 
-                flavors: ["AD钙奶", "黑牛奶", "QQ奶", "红牛奶", "鲜奶", "阳光", "特浓", "核桃花生", "胡萝卜", "蜂蜜"],
+                flavors: ["AD钙奶", "黑牛奶", "QQ奶", "红牛奶", "鲜奶", "阳光", "特浓", "核桃花生", "胡萝卜"],
                 colorClass: "milk-quantity"
             },
             freshYogurt: {
@@ -1373,6 +1373,7 @@
             "白桃": "樱酸",
             "白桃酸奶": "樱酸",
             "折耳根酸奶": "折耳根",
+            "折耳根风味": "折耳根",
             "山地玫瑰酸奶": "玫瑰",
             "山地玫瑰": "玫瑰",
             "玫瑰酸奶": "玫瑰",
@@ -1669,30 +1670,45 @@
             try {
                 showAlert('正在解析口味信息...', 'info', null, 2000);
                 
+                console.log('=== 开始解析口味信息 ===');
+                console.log('小规格输入:', smallInput);
+                console.log('中规格输入:', mediumInput);
+                console.log('大规格输入:', largeInput);
+                
                 const parsedItems = [];
                 let processed = 0;
                 
                 // 处理小规格输入
                 if (smallInput) {
+                    console.log('--- 处理小规格输入 ---');
                     const smallItems = processSizeInput(smallInput, 'small');
+                    console.log('小规格解析结果:', smallItems);
                     parsedItems.push(...smallItems);
                     processed += smallItems.length;
                 }
                 
                 // 处理中规格输入
                 if (mediumInput) {
+                    console.log('--- 处理中规格输入 ---');
                     const mediumItems = processSizeInput(mediumInput, 'medium');
+                    console.log('中规格解析结果:', mediumItems);
                     parsedItems.push(...mediumItems);
                     processed += mediumItems.length;
                 }
                 
                 // 处理大规格输入
                 if (largeInput) {
+                    console.log('--- 处理大规格输入 ---');
                     const largeItems = processSizeInput(largeInput, 'large');
+                    console.log('大规格解析结果:', largeItems);
                     parsedItems.push(...largeItems);
                     processed += largeItems.length;
                 }
             
+                console.log('=== 解析完成 ===');
+                console.log('总解析项目数:', processed);
+                console.log('所有解析结果:', parsedItems);
+                
                 if (processed > 0) {
                     updateStatistics(parsedItems);
                     updateFlavorDisplay();
@@ -1702,6 +1718,10 @@
                     const grandTotal = Object.values(flavorStats).reduce((sum, category) => {
                         return sum + Object.values(category).reduce((catSum, val) => catSum + val, 0);
                     }, 0);
+                    
+                    console.log('=== 统计结果 ===');
+                    console.log('当前统计总数:', grandTotal);
+                    console.log('详细统计:', flavorStats);
                     
                     // 自动生成并显示复制口味结果
                     generateAndDisplayFlavorResults();
@@ -1730,16 +1750,27 @@
         
         // 处理指定规格的输入
         function processSizeInput(input, size) {
+            console.log(`\n--- 处理${size}规格输入 ---`);
+            console.log('原始输入:', input);
+            
             const lines = input.split('\n');
+            console.log('分割后的行数:', lines.length);
+            
             const parsedItems = [];
             const processedItems = new Set(); // 用于去重
             
             lines.forEach((line, lineIndex) => {
                 if (line.trim() === '') return;
                 
+                console.log(`\n处理第${lineIndex + 1}行:`, line);
+                
                 // 检查行末是否有规格标识符（如"中盒"、"小盒"、"大盒"）
                 let actualSize = size;
                 let processedLine = line.trim();
+                
+                // 清理开头和结尾的引号
+                processedLine = processedLine.replace(/^[""]+|[""]+$/g, '').trim();
+                console.log('清理引号后:', processedLine);
                 
                 // 检查行末的规格标识符
                 const sizeMatch = processedLine.match(/(.+?)\s+(小盒|中盒|大盒)$/);
@@ -1749,18 +1780,22 @@
                     if (sizeIdentifier === '小盒') actualSize = 'small';
                     else if (sizeIdentifier === '中盒') actualSize = 'medium';
                     else if (sizeIdentifier === '大盒') actualSize = 'large';
+                    console.log('检测到规格标识符:', sizeIdentifier, '实际规格:', actualSize);
                 }
                 
                 let items;
                 
                 // 检查是否是无分隔符格式（如"芦荟2鲜橙2草莓1黄桃1"）
                 if (isNoSeparatorFormat(processedLine)) {
+                    console.log('检测到无分隔符格式');
                     items = parseNoSeparatorFormat(processedLine);
+                    console.log('无分隔符解析结果:', items);
                 } else {
                     // 先尝试按逗号、顿号等分割
                     items = processedLine.split(REGEX_PATTERNS.splitItems)
                         .map(item => item.trim())
                         .filter(item => item !== '');
+                    console.log('按分隔符分割后:', items);
                     
                     // 如果分割后只有一个项目，检查是否需要特殊处理
                     if (items.length === 1) {
@@ -1815,24 +1850,33 @@
                     items.forEach(item => {
                         // 特殊处理：如果项目包含多个口味名称（如"抹茶 芦荟 小黄桃 ×1"），需要进一步分割
                         if (item.includes(' ') && item.includes('×')) {
-                            // 检查是否包含多个口味名称
-                            const parts = item.split(/\s+/);
-                            const timesIndex = parts.findIndex(part => part.includes('×'));
+                            // 检查是否包含多个 × 符号（如"小菠萝 ×1 小黑牛奶 ×1 小草莓 ×1"）
+                            const timesCount = (item.match(/×/g) || []).length;
                             
-                            if (timesIndex > 0) {
-                                // 提取数量
-                                const quantityMatch = parts[timesIndex].match(/×(\d+)/);
-                                const quantity = quantityMatch ? quantityMatch[1] : '1';
-                                
-                                // 分割口味名称
-                                const flavorParts = parts.slice(0, timesIndex);
-                                flavorParts.forEach(flavor => {
-                                    if (flavor.trim()) {
-                                        finalItems.push(`${flavor.trim()} ×${quantity}`);
-                                    }
-                                });
+                            if (timesCount > 1) {
+                                // 按 × 符号分割，但保留 × 符号
+                                const parts = item.split(/(?<=×\d+)\s+(?=[^×\d])/);
+                                finalItems.push(...parts);
                             } else {
-                                finalItems.push(item);
+                                // 只有一个 × 符号的情况
+                                const parts = item.split(/\s+/);
+                                const timesIndex = parts.findIndex(part => part.includes('×'));
+                                
+                                if (timesIndex > 0) {
+                                    // 提取数量
+                                    const quantityMatch = parts[timesIndex].match(/×(\d+)/);
+                                    const quantity = quantityMatch ? quantityMatch[1] : '1';
+                                    
+                                    // 分割口味名称
+                                    const flavorParts = parts.slice(0, timesIndex);
+                                    flavorParts.forEach(flavor => {
+                                        if (flavor.trim()) {
+                                            finalItems.push(`${flavor.trim()} ×${quantity}`);
+                                        }
+                                    });
+                                } else {
+                                    finalItems.push(item);
+                                }
                             }
                         } else if (item.includes(' ') && !item.includes('×') && !item.includes('*') && !item.includes('x') && !/\d/.test(item)) {
                             // 如果项目包含空格且没有数量标识，按空格分割
@@ -1847,15 +1891,21 @@
                     items = finalItems;
                 }
                 
+                console.log('最终分割结果:', items);
+                
                 items.forEach(item => {
+                    console.log(`\n处理项目: "${item}"`);
+                    
                     // 创建唯一标识符用于去重
                     const uniqueKey = `${item}_${actualSize}_${lineIndex}`;
                     if (processedItems.has(uniqueKey)) {
+                        console.log('跳过重复项目:', item);
                         return;
                     }
                     processedItems.add(uniqueKey);
                     
                     const result = parseFlavorItem(item, actualSize);
+                    console.log('解析结果:', result);
                     if (result) {
                         // 检查结果是否有效（口味名称不为空）
                         if (!result.flavor || result.flavor.trim() === '') {
@@ -1864,6 +1914,7 @@
                         
                         result.lineIndex = lineIndex;
                         parsedItems.push(result);
+                        console.log('✅ 成功解析:', result);
                         addedItemsWithSize.push({
                             originalItem: item,
                             normalizedFlavor: result.flavor,
@@ -1877,16 +1928,20 @@
                             itemOrder.push(orderKey);
                         }
                     } else {
+                        console.log('❌ 解析失败，尝试fallback处理');
                         // 如果解析失败，尝试作为无数量标识的格式处理
                         const fallbackResult = parseFlavorItem(item + '1', actualSize);
+                        console.log('Fallback解析结果:', fallbackResult);
                         if (fallbackResult) {
                             // 检查fallback结果是否有效
                             if (!fallbackResult.flavor || fallbackResult.flavor.trim() === '') {
+                                console.log('Fallback结果无效，跳过');
                                 return;
                             }
                             
                             fallbackResult.lineIndex = lineIndex;
                             parsedItems.push(fallbackResult);
+                            console.log('✅ Fallback成功解析:', fallbackResult);
                             addedItemsWithSize.push({
                                 originalItem: item,
                                 normalizedFlavor: fallbackResult.flavor,
@@ -1899,10 +1954,15 @@
                             if (!itemOrder.includes(orderKey)) {
                                 itemOrder.push(orderKey);
                             }
+                        } else {
+                            console.log('❌ Fallback也失败了，完全无法解析:', item);
                         }
                     }
                 });
             });
+            
+            console.log(`\n${size}规格最终解析结果:`, parsedItems);
+            console.log(`解析项目总数: ${parsedItems.length}`);
             
             return parsedItems;
         }
@@ -2342,7 +2402,7 @@
                 
                 if (item.isSpecial) {
                     // 特殊处理项
-                flavorStats.unclassified[item.flavor] = (flavorStats.unclassified[item.flavor] || 0) + item.quantity;
+                    flavorStats.unclassified[item.flavor] = (flavorStats.unclassified[item.flavor] || 0) + item.quantity;
                     
                     if (!detailedStats.unclassified[item.flavor]) {
                         detailedStats.unclassified[item.flavor] = {
@@ -2359,7 +2419,7 @@
                     let categorized = false;
                     
                     // 尝试分类到各个类别
-            for (const category in FLAVOR_CATEGORIES) {
+                    for (const category in FLAVOR_CATEGORIES) {
                         if (FLAVOR_CATEGORIES[category].flavors.includes(item.flavor)) {
                             flavorStats[category][item.flavor] = (flavorStats[category][item.flavor] || 0) + item.quantity;
                             
@@ -2382,7 +2442,7 @@
                     
                     // 未分类的项
                     if (!categorized) {
-            flavorStats.unclassified[item.flavor] = (flavorStats.unclassified[item.flavor] || 0) + item.quantity;
+                        flavorStats.unclassified[item.flavor] = (flavorStats.unclassified[item.flavor] || 0) + item.quantity;
                         
                         if (!detailedStats.unclassified[item.flavor]) {
                             detailedStats.unclassified[item.flavor] = {
