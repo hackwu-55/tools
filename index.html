@@ -808,6 +808,13 @@
             transition: all 0.3s ease;
         }
 
+		/* 视口较窄时，避免浮动按钮跑到屏幕外 */
+		@media (max-width: 1200px) {
+			.floating-buttons {
+				left: 10px;
+			}
+		}
+
 
         .floating-btn {
             background: var(--primary-color);
@@ -957,13 +964,128 @@
     <div class="container">
         
         <div class="tabs">
-            <button class="tab-button active" onclick="switchTab(0)">口味统计工具</button>
-            <button class="tab-button" onclick="switchTab(1)">快递信息分离</button>
+            <button class="tab-button active" onclick="switchTab(0)">口味转换</button>
+            <button class="tab-button" onclick="switchTab(1)">口味统计工具</button>
+            <button class="tab-button" onclick="switchTab(2)">快递信息分离</button>
         </div>
         
         <div class="tab-content">
-            <!-- 口味统计工具 -->
+            <!-- 口味转换工具 -->
             <div class="tab-panel active" id="panel-0">
+                <div class="stat-card">
+                    <div class="input-section">
+                        <!-- 三栏布局：小、中、大规格独立输入 -->
+                        <div class="size-input-columns">
+                            <!-- 小规格输入栏 -->
+                            <div class="size-input-column">
+                                <div class="input-group">
+                                    <label>
+                                        小规格口味 (200g)
+                                    </label>
+                                    <textarea 
+                                        id="smallFlavorConvertInput" 
+                                        placeholder="输入小规格口味，例如：
+菠萝×1、香橙×3、有机抹茶5
+支持多种格式输入" 
+                                        oninput="convertFlavors()"
+                                    ></textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- 中规格输入栏 -->
+                            <div class="size-input-column">
+                                <div class="input-group">
+                                    <label>
+                                        中规格口味 (450g)
+                                    </label>
+                                    <textarea 
+                                        id="mediumFlavorConvertInput" 
+                                        placeholder="输入中规格口味，例如：
+菠萝×1、香橙×3、有机抹茶5
+支持多种格式输入" 
+                                        oninput="convertFlavors()"
+                                    ></textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- 大规格输入栏 -->
+                            <div class="size-input-column">
+                                <div class="input-group">
+                                    <label>
+                                        大规格口味 (950g)
+                                    </label>
+                                    <textarea 
+                                        id="largeFlavorConvertInput" 
+                                        placeholder="输入大规格口味，例如：
+菠萝×1、香橙×3、有机抹茶5
+支持多种格式输入" 
+                                        oninput="convertFlavors()"
+                                    ></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 复制口味结果显示 - 三个独立区域 -->
+                        <div class="results-section">
+                            <div class="size-results-columns">
+                                <!-- 小规格结果显示 -->
+                                <div class="size-results-column">
+                                    <div class="input-group">
+                                        <label>
+                                            小规格转换结果 (200g)
+                                        </label>
+                                        <textarea 
+                                            id="smallFlavorConvertResults" 
+                                            placeholder="小规格转换结果将显示在这里"
+                                            readonly
+                                        ></textarea>
+                                    </div>
+                                </div>
+                                
+                                <!-- 中规格结果显示 -->
+                                <div class="size-results-column">
+                                    <div class="input-group">
+                                        <label>
+                                            中规格转换结果 (450g)
+                                        </label>
+                                        <textarea 
+                                            id="mediumFlavorConvertResults" 
+                                            placeholder="中规格转换结果将显示在这里"
+                                            readonly
+                                        ></textarea>
+                                    </div>
+                                </div>
+                                
+                                <!-- 大规格结果显示 -->
+                                <div class="size-results-column">
+                                    <div class="input-group">
+                                        <label>
+                                            大规格转换结果 (950g)
+                                        </label>
+                                        <textarea 
+                                            id="largeFlavorConvertResults" 
+                                            placeholder="大规格转换结果将显示在这里"
+                                            readonly
+                                        ></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button id="convertPasteBtn" class="btn btn-primary">
+                                <span class="fa fa-clipboard"></span>粘贴剪贴板
+                            </button>
+                            <button id="convertClearBtn" class="btn btn-secondary">
+                                <span class="fa fa-trash"></span>清空
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 原有的口味统计工具 -->
+            <div class="tab-panel" id="panel-1">
                 <!-- 输入区域 -->
                 <div class="stat-card">
                     <div class="input-section">
@@ -1209,7 +1331,7 @@
             </div>
             
             <!-- 快递信息分离工具 -->
-            <div class="tab-panel" id="panel-1">
+            <div class="tab-panel" id="panel-2">
                 <div class="stat-card">
                     <div class="input-section">
                         <div class="input-group">
@@ -1319,6 +1441,7 @@
             "原味酸奶": "酸奶",
             "原味": "酸奶",
             "鲜橙": "鲜橙派",
+            "甜橙": "鲜橙派",
             "抹茶酸奶": "抹茶",
             "菠萝酸奶": "菠萝",
             "菠萝": "菠萝",
@@ -1453,6 +1576,48 @@
             'unknown': '规格未知'
         };
         
+        // 规范化口味名称：将任意别名最终映射为分类配置里的规范名称
+        function getCanonicalFlavor(name) {
+            const isCanonical = (n) => {
+                for (const category in FLAVOR_CATEGORIES) {
+                    if (FLAVOR_CATEGORIES[category].flavors.includes(n)) return true;
+                }
+                return false;
+            };
+            
+            // 已是规范名
+            if (isCanonical(name)) return name;
+            
+            // 通过别名链条解析（防循环，最多5层）
+            let current = name;
+            const seen = new Set();
+            let depth = 0;
+            while (FLAVOR_ALIASES[current] && depth < 5 && !seen.has(current)) {
+                seen.add(current);
+                current = FLAVOR_ALIASES[current];
+                if (isCanonical(current)) return current;
+                depth++;
+            }
+            
+            // 名称中包含某个别名键，取其目标再校验
+            for (const alias in FLAVOR_ALIASES) {
+                if (name.includes(alias)) {
+                    const target = FLAVOR_ALIASES[alias];
+                    if (isCanonical(target)) return target;
+                }
+            }
+            
+            // 名称中直接包含某个规范口味
+            for (const category in FLAVOR_CATEGORIES) {
+                for (const flavor of FLAVOR_CATEGORIES[category].flavors) {
+                    if (name.includes(flavor)) return flavor;
+                }
+            }
+            
+            // 无法规范化则原样返回（保持未识别口味逻辑）
+            return name;
+        }
+
         // 缓存DOM元素
         let cachedElements = {};
         
@@ -1543,11 +1708,12 @@
             // 控制浮动按钮的显示/隐藏
             const floatingButtons = getCachedElement('.floating-buttons');
             if (floatingButtons) {
-                floatingButtons.style.display = index === 0 ? 'flex' : 'none';
+                // 只在口味统计工具选项卡显示浮动按钮
+                floatingButtons.style.display = index === 1 ? 'flex' : 'none';
             }
             
             // 如果切换到口味统计工具选项卡，更新显示
-            if (index === 0) {
+            if (index === 1) {
                 updateFlavorDisplay();
                 generateAndDisplayFlavorResults();
             }
@@ -2157,9 +2323,10 @@
                 return null;
             }
             
-            // 先检查是否有直接匹配的别名
-            if (FLAVOR_ALIASES[flavorPart]) {
-                return { flavor: FLAVOR_ALIASES[flavorPart], quantity, isSpecial: false };
+            // 先规范化（确保使用分类配置里的名称）
+            const canonicalFromDirect = getCanonicalFlavor(flavorPart);
+            if (canonicalFromDirect && canonicalFromDirect !== flavorPart) {
+                return { flavor: canonicalFromDirect, quantity, isSpecial: false };
             }
             
             // 处理带规格前缀的口味名称（如"小菠萝"、"中酸奶"等）
@@ -2187,24 +2354,24 @@
             
             // 检查是否包含关键词
             if (flavorPart.includes('抹茶') && !flavorPart.includes('有机')) {
-                return { flavor: '抹茶', quantity, isSpecial: false };
+                return { flavor: getCanonicalFlavor('抹茶'), quantity, isSpecial: false };
             }
             
             if (flavorPart.includes('有机抹茶')) {
-                return { flavor: '有机抹茶', quantity, isSpecial: false };
+                return { flavor: getCanonicalFlavor('有机抹茶'), quantity, isSpecial: false };
             }
             
             // 处理复合口味名称（如"天然酸奶"、"红豆酸奶"等）
             if (flavorPart.includes('天然') && flavorPart.includes('酸奶')) {
-                return { flavor: '酸奶', quantity, isSpecial: false };
+                return { flavor: getCanonicalFlavor('酸奶'), quantity, isSpecial: false };
             }
             
             if (flavorPart.includes('红豆') && flavorPart.includes('酸奶')) {
-                return { flavor: '红酸', quantity, isSpecial: false };
+                return { flavor: getCanonicalFlavor('红酸'), quantity, isSpecial: false };
             }
             
             if (flavorPart.includes('AD钙') || flavorPart.includes('Ad钙') || flavorPart.includes('ad钙')) {
-                return { flavor: 'AD钙奶', quantity, isSpecial: false };
+                return { flavor: getCanonicalFlavor('AD钙奶'), quantity, isSpecial: false };
             }
             
             // 查找最佳匹配
@@ -2226,7 +2393,6 @@
             for (const targetFlavor in FLAVOR_ALIASES) {
                 if (flavorPart.includes(targetFlavor)) {
                     const priority = getPriority(targetFlavor);
-                    // 优先匹配更长的字符串，避免短字符串覆盖长字符串
                     if (targetFlavor.length > longestMatchLength || 
                         (targetFlavor.length === longestMatchLength && priority > highestPriority)) {
                         longestMatchLength = targetFlavor.length;
@@ -2237,13 +2403,13 @@
             }
             
             if (bestMatch) {
-                return { flavor: FLAVOR_ALIASES[bestMatch], quantity, isSpecial: false };
+                return { flavor: getCanonicalFlavor(FLAVOR_ALIASES[bestMatch]), quantity, isSpecial: false };
             }
             
             // 检查是否是已知口味
             for (const category in FLAVOR_CATEGORIES) {
                 if (FLAVOR_CATEGORIES[category].flavors.includes(flavorPart)) {
-                    return { flavor: flavorPart, quantity, isSpecial: false };
+                    return { flavor: getCanonicalFlavor(flavorPart), quantity, isSpecial: false };
                 }
             }
             
@@ -2251,7 +2417,7 @@
             for (const category in FLAVOR_CATEGORIES) {
                 for (const flavor of FLAVOR_CATEGORIES[category].flavors) {
                     if (flavorPart.includes(flavor)) {
-                        return { flavor, quantity, isSpecial: false };
+                        return { flavor: getCanonicalFlavor(flavor), quantity, isSpecial: false };
                     }
                 }
             }
@@ -3465,8 +3631,118 @@
             });
         });
         
-        
-        
+        // 口味转换函数
+        function convertFlavors() {
+            const sizes = ['small', 'medium', 'large'];
+            
+            sizes.forEach(size => {
+                const inputId = `${size}FlavorConvertInput`;
+                const resultId = `${size}FlavorConvertResults`;
+                
+                const input = document.getElementById(inputId);
+                const resultArea = document.getElementById(resultId);
+                
+                if (!input || !resultArea) return;
+                
+                const inputValue = input.value.trim();
+                if (!inputValue) {
+                    resultArea.value = '';
+                    return;
+                }
+                
+                try {
+                    // 重用 processSizeInput 函数进行解析
+                    const parsedItems = processSizeInput(inputValue, size);
+                    
+                    // 生成转换结果
+                    const convertedResults = parsedItems.map(item => {
+                        const displayFlavor = formatFlavorWithSize(item.flavor, item.size);
+                        return `${displayFlavor} ×${item.quantity}`;
+                    });
+                    
+                    resultArea.value = convertedResults.join('，');
+                } catch (error) {
+                    console.error('转换口味失败:', error);
+                    resultArea.value = '转换失败，请检查输入格式';
+                }
+            });
+        }
+
+        // 口味转换工具的粘贴函数
+        async function convertPasteFromClipboard() {
+            try {
+                showAlert('正在读取剪贴板内容...', 'info', null, 2000);
+                
+                let text = '';
+                // 尝试使用现代API
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    text = await navigator.clipboard.readText();
+                } else {
+                    // 降级到传统方法
+                    showAlert('请手动粘贴内容到输入框中', 'warning');
+                    return;
+                }
+                
+                if (!text.trim()) {
+                    showAlert('剪贴板内容为空', 'warning');
+                    return;
+                }
+                
+                // 智能分配到不同规格的输入栏
+                const { smallContent, mediumContent, largeContent } = distributeContentBySize(text);
+                
+                const smallInput = getCachedElement('#smallFlavorConvertInput');
+                const mediumInput = getCachedElement('#mediumFlavorConvertInput');
+                const largeInput = getCachedElement('#largeFlavorConvertInput');
+                
+                if (smallContent && smallInput) smallInput.value = smallContent;
+                if (mediumContent && mediumInput) mediumInput.value = mediumContent;
+                if (largeContent && largeInput) largeInput.value = largeContent;
+                
+                // 触发转换
+                convertFlavors();
+                
+                showAlert(`已从剪贴板粘贴内容并智能分配到规格输入栏 (${text.length} 字符)`, 'success');
+            } catch (err) {
+                console.error('剪贴板访问失败:', err);
+                showAlert('无法访问剪贴板，请手动粘贴内容', 'error');
+            }
+        }
+
+        // 口味转换工具的清空函数
+        function clearConvertData() {
+            try {
+                showAlert('正在清空数据...', 'info', null, 2000);
+                
+                const inputs = ['#smallFlavorConvertInput', '#mediumFlavorConvertInput', '#largeFlavorConvertInput', 
+                               '#smallFlavorConvertResults', '#mediumFlavorConvertResults', '#largeFlavorConvertResults'];
+                inputs.forEach(selector => {
+                    const element = getCachedElement(selector);
+                    if (element) element.value = '';
+                });
+                
+                showAlert('✅ 所有数据已清空', 'success');
+            } catch (error) {
+                console.error('清空数据失败:', error);
+                showAlert(`❌ 清空数据失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 在页面加载完成后的初始化中增加口味转换工具按钮绑定
+        document.addEventListener('DOMContentLoaded', function() {
+            // 已有的初始化代码...
+
+            // 绑定口味转换工具按钮事件
+            const convertButtonBindings = [
+                ['#convertPasteBtn', convertPasteFromClipboard],
+                ['#convertClearBtn', clearConvertData]
+            ];
+            
+            convertButtonBindings.forEach(([selector, handler]) => {
+                const element = getCachedElement(selector);
+                if (element) element.addEventListener('click', handler);
+            });
+        });
     </script>
     
     <!-- 夜间模式切换按钮 -->
